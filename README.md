@@ -41,6 +41,7 @@ My C and assembly work for Labs 7–11 (Morse, stopwatch, real-time clock, ADC).
 
 ## Final exam review
 
+- **Final cheat sheet** (2 pages: circuits, AC & instruments; C, MCU, Morse & USB-C): [final/ESE123_Final_Cheat_Sheet.pdf](final/ESE123_Final_Cheat_Sheet.pdf)
 - **Interactive self-test** (46 questions, 6 topics, progress tracking): https://cad281.github.io/ese123-fall2026/final/
 - Text version: [final/study-guide.md](final/study-guide.md) · Printable [practice](final/print/ESE123%20Self-Test%20Practice.pdf) and [answer key](final/print/ESE123%20Self-Test%20Answer%20Key.pdf)
 - Notes: [lecture notes](notes/ESE123_Lecture_Notes.pdf) · [final review slides](notes/ESE123_Final_Review_Slides.pdf) · [cheat sheet](notes/ESE123_Cheat_Sheet.pdf)
