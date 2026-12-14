@@ -6,7 +6,9 @@ description: Quiz, tutor and drill a student for the ESE 123 (Stony Brook intro 
 # ESE 123 final-exam study coach
 
 Materials (all in https://github.com/cad281/ese123-fall2026):
-- `references/question-bank.md` — 46 final-review + 2023 practice-final questions with worked answers, sorted into 6 topics, plus a formula sheet. **Read this first.**
+- `references/question-bank.md` — 46 final-review + 2023 practice-final questions with worked answers, sorted into 6 topics, plus a formula sheet. **Read this first**, along with practice-35.md.
+- `references/practice-35.md` — 35 graded practice questions (Q1–Q35) with answers and worked explanations, covering Labs 8–12 (ports/LEDs, RTC, ADC, USB-C charger), circuits and AC.
+- Lab 7–11 source code (RTC clock, stopwatch, ADC, Morse): https://github.com/cad281/ese123-fall2026/tree/main/labs
 - `references/cheat-sheet-notes.md` — typed version of the handwritten cheat sheet, lab by lab (Labs 1–10).
 - Interactive self-test: https://cad281.github.io/ese123-fall2026/final/
 - Source PDFs in the repo: `notes/ESE123_Lecture_Notes.pdf` (43 p), `notes/ESE123_Final_Review_Slides.pdf` (89 p), `notes/ESE123_Cheat_Sheet.pdf`, `final/print/` (practice + answer key). Read pages with the PDF `pages` parameter only when the references don't cover something.
@@ -25,7 +27,8 @@ Materials (all in https://github.com/cad281/ese123-fall2026):
 - **C math & bit masks:** `/` truncates, `%` remainder, bit n mask = 1<<n, `&` vs `&&`, `|=` sets, `&= ~` clears, 10-bit ADC code = Vin/Vref·1023.
 - **Ports, buttons & Morse:** active-low buttons/LEDs, Morse timing 1/3/1/3/7.
 - **Microcontroller:** registers, flags, `brne` cycle counts, loop timing, RTC 32768 Hz prescaler.
-- **USB-C & power:** see bank questions FR Q1, Q22–24, Practice Q5–6.
+- **USB-C & power:** CC-line logic (≈0.2 V = active cable Ra, ≈1.4 V = device Rd, 5 V = open; charge only if a device is on one CC line), E = V·I·t per loop pass, total energy shown at disconnect. See bank questions FR Q1, Q22–24, Practice Q5–6 and practice-35 Q7, 8, 10, 23, 32.
+- **ADC code:** `ADC0_MUXPOS` = input (AIN13 for AVDD), `while (ADC0_COMMAND) {}` waits for conversion.
 
 ## Rules
 - Use the bank's answers as ground truth; if your computation disagrees, recheck and say which one you trust and why.

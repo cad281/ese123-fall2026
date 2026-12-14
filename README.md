@@ -20,6 +20,14 @@ Labs 1–6 in plain words, a one-page formula sheet and 46 practice questions wi
 
 Extra quick review: the plain-English practice set with 16 lessons and 48 drill questions lives here: https://cad281.github.io/ese123-fall2026/midterm/plain-english/
 
+## Labs 7–12 code & notes
+
+My C and assembly work for Labs 7–11 (Morse, stopwatch, real-time clock, ADC). See [labs/](labs/).
+
+## Practice questions
+
+35 graded practice questions with worked answers, sorted by topic: [practice/](practice/) ([original PDF](practice/ESE123_Practice_35Q_with_answers.pdf))
+
 ## Final exam review
 
 - **Interactive self-test** (46 questions, 6 topics, progress tracking): https://cad281.github.io/ese123-fall2026/final/
