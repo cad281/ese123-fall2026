@@ -13,6 +13,13 @@ Interactive, animated walkthroughs of every ESE 123 lab (Stony Brook University)
 | 5 | Capacitors & Scope | https://cad281.github.io/ese123-lab5/ | [cad281/ese123-lab5](https://github.com/cad281/ese123-lab5) |
 | 6 | Operational Amplifiers | https://cad281.github.io/ese123-lab6/ | [cad281/ese123-lab6](https://github.com/cad281/ese123-lab6) |
 | 7 | Assembly Language & Buzzer | https://cad281.github.io/ese123-lab7/ | [cad281/ese123-lab7](https://github.com/cad281/ese123-lab7) |
+| 8 | SOS in C | https://cad281.github.io/ese123-lab8/ | [cad281/ese123-lab8](https://github.com/cad281/ese123-lab8) |
+| 9 | Stopwatch & Timer | https://cad281.github.io/ese123-lab9/ | [cad281/ese123-lab9](https://github.com/cad281/ese123-lab9) |
+| 10 | Crystal & Clock | https://cad281.github.io/ese123-lab10/ | [cad281/ese123-lab10](https://github.com/cad281/ese123-lab10) |
+| 11 | ADC & USB Charger | https://cad281.github.io/ese123-lab11/ | [cad281/ese123-lab11](https://github.com/cad281/ese123-lab11) |
+| 12 | USB-C & Final Assembly | https://cad281.github.io/ese123-lab12/ | [cad281/ese123-lab12](https://github.com/cad281/ese123-lab12) |
+
+**Handouts:** every pre-lab and lab PDF from Brightspace, plus the C files to download, is in [handouts/](handouts/).
 
 ## Midterm review
 
