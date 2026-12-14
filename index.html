@@ -233,8 +233,53 @@ ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
   <div class="chips"><span class="chip k">Cycle counting</span><span class="chip k">Bit masks</span><span class="chip k">f = f_clk / cycles</span></div>
   <div class="meta"><span>12 formulas</span><span>13 practice questions</span></div>
   <div class="links"><a href="https://cad281.github.io/ese123-lab7/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab7#readme">Text guide (README)</a></div>
+</div><div class="labcard">
+  <div class="num">08</div>
+  <h3><a href="https://cad281.github.io/ese123-lab8/" style="color:inherit;text-decoration:none">Lab 8 · SOS in C</a></h3>
+  <p>Write your first C program, drive LEDs and the Q5 transistor through port registers, step through it in the debugger, and blink SOS in Morse.</p>
+  <div class="chips"><span class="chip">MPLAB X</span><span class="chip">Debugger / IO View</span><span class="chip">Soldering</span></div>
+  <div class="chips"><span class="chip k">Morse timing</span><span class="chip k">PORT_DIR / PORT_OUT</span><span class="chip k">Active-low LEDs</span></div>
+  <div class="meta"><span>6 formulas</span><span>8 practice questions</span></div>
+  <div class="links"><a href="https://cad281.github.io/ese123-lab8/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab8#readme">Text guide (README)</a><a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts/lab08">Handouts</a></div>
+</div><div class="labcard">
+  <div class="num">09</div>
+  <h3><a href="https://cad281.github.io/ese123-lab9/" style="color:inherit;text-decoration:none">Lab 9 · Stopwatch &amp; Timer</a></h3>
+  <p>Solder the 4-digit display and buttons, split numbers with / and %, read buttons with bit masks, and build a stopwatch and a countdown timer.</p>
+  <div class="chips"><span class="chip">MPLAB X</span><span class="chip">4-digit display</span><span class="chip">Buttons</span></div>
+  <div class="chips"><span class="chip k">a / b and a % b</span><span class="chip k">Button masks</span><span class="chip k">Digit extraction</span></div>
+  <div class="meta"><span>6 formulas</span><span>8 practice questions</span></div>
+  <div class="links"><a href="https://cad281.github.io/ese123-lab9/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab9#readme">Text guide (README)</a><a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts/lab09">Handouts</a></div>
+</div><div class="labcard">
+  <div class="num">10</div>
+  <h3><a href="https://cad281.github.io/ese123-lab10/" style="color:inherit;text-decoration:none">Lab 10 · Crystal &amp; Clock</a></h3>
+  <p>Add a 32.768 kHz crystal and use the real-time counter for an accurate stopwatch, then a 12/24-hour clock you can set with the buttons.</p>
+  <div class="chips"><span class="chip">Crystal X1</span><span class="chip">RTC</span><span class="chip">Phone timer</span></div>
+  <div class="chips"><span class="chip k">(PER+1)·prescale/32768</span><span class="chip k">24→12 h</span><span class="chip k">Binary seconds</span></div>
+  <div class="meta"><span>7 formulas</span><span>8 practice questions</span></div>
+  <div class="links"><a href="https://cad281.github.io/ese123-lab10/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab10#readme">Text guide (README)</a><a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts/lab10">Handouts</a></div>
+</div><div class="labcard">
+  <div class="num">11</div>
+  <h3><a href="https://cad281.github.io/ese123-lab11/" style="color:inherit;text-decoration:none">Lab 11 · ADC &amp; USB Charger</a></h3>
+  <p>Measure the supply voltage and USB current with the ADC, calibrate both against the DMM, and build a charger that stops when the current drops.</p>
+  <div class="chips"><span class="chip">ADC</span><span class="chip">DMM (4-wire)</span><span class="chip">3.3 Ω load</span></div>
+  <div class="chips"><span class="chip k">V = 4.3·RES/(1023·64)</span><span class="chip k">Divider ×209/150</span><span class="chip k">I = V/2.281 Ω</span></div>
+  <div class="meta"><span>8 formulas</span><span>8 practice questions</span></div>
+  <div class="links"><a href="https://cad281.github.io/ese123-lab11/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab11#readme">Text guide (README)</a><a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts/lab11">Handouts</a></div>
+</div><div class="labcard">
+  <div class="num">12</div>
+  <h3><a href="https://cad281.github.io/ese123-lab12/" style="color:inherit;text-decoration:none">Lab 12 · USB-C &amp; Final Assembly</a></h3>
+  <p>Detect a device on the USB-C CC lines, measure loop time with XOR, add up charge energy, load the final code and assemble the case.</p>
+  <div class="chips"><span class="chip">Oscilloscope</span><span class="chip">USB-C device</span><span class="chip">Assembly fixture</span></div>
+  <div class="chips"><span class="chip k">CC divider 0.94 V</span><span class="chip k">XOR toggle</span><span class="chip k">E = P·t</span></div>
+  <div class="meta"><span>7 formulas</span><span>8 practice questions</span></div>
+  <div class="links"><a href="https://cad281.github.io/ese123-lab12/">Open interactive guide →</a><a href="https://github.com/cad281/ese123-lab12#readme">Text guide (README)</a><a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts/lab12">Handouts</a></div>
 </div>
   </div>
+</section>
+
+<section class="lab" id="handouts">
+  <h2>Lab handouts</h2>
+  <p>Every pre-lab and lab PDF from Brightspace (Labs 1–12), plus the C files the labs ask you to download: <a href="https://github.com/cad281/ese123-fall2026/tree/main/handouts">handouts/</a>.</p>
 </section>
 
 <section class="lab" id="reports">
@@ -262,7 +307,7 @@ ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
 
 <section class="lab" id="equipment">
   <h2>Where each instrument is taught</h2>
-  <div class="tblwrap"><table><thead><tr><th>Instrument or tool</th><th>Labs</th></tr></thead><tbody><tr><td>Power supply</td><td><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a>, <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a></td></tr><tr><td>Google Sheets</td><td><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a></td></tr><tr><td>DMM</td><td><a href="https://cad281.github.io/ese123-lab2/">Lab 2</a>, <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a>, <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a></td></tr><tr><td>LTspice</td><td><a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></td></tr><tr><td>Soldering iron</td><td><a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></td></tr><tr><td>Function generator</td><td><a href="https://cad281.github.io/ese123-lab4/">Lab 4</a>, <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a></td></tr><tr><td>Oscilloscope</td><td><a href="https://cad281.github.io/ese123-lab4/">Lab 4</a>, <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a>, <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a>, <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a></td></tr><tr><td>Soldering</td><td><a href="https://cad281.github.io/ese123-lab5/">Lab 5</a></td></tr><tr><td>Op amp (741)</td><td><a href="https://cad281.github.io/ese123-lab6/">Lab 6</a></td></tr><tr><td>Power supply ±15 V</td><td><a href="https://cad281.github.io/ese123-lab6/">Lab 6</a></td></tr><tr><td>MPLAB X</td><td><a href="https://cad281.github.io/ese123-lab7/">Lab 7</a></td></tr><tr><td>ATmega4809</td><td><a href="https://cad281.github.io/ese123-lab7/">Lab 7</a></td></tr></tbody></table></div>
+  <div class="tblwrap"><table><thead><tr><th>Instrument or tool</th><th>Labs</th></tr></thead><tbody><tr><td>Power supply</td><td><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a>, <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a></td></tr><tr><td>Google Sheets</td><td><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a></td></tr><tr><td>DMM</td><td><a href="https://cad281.github.io/ese123-lab2/">Lab 2</a>, <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a>, <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a>, <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a></td></tr><tr><td>LTspice</td><td><a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></td></tr><tr><td>Soldering iron</td><td><a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></td></tr><tr><td>Function generator</td><td><a href="https://cad281.github.io/ese123-lab4/">Lab 4</a>, <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a></td></tr><tr><td>Oscilloscope</td><td><a href="https://cad281.github.io/ese123-lab4/">Lab 4</a>, <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a>, <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a>, <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a>, <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></td></tr><tr><td>Soldering</td><td><a href="https://cad281.github.io/ese123-lab5/">Lab 5</a>, <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a>, <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a>, <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a>, <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a>, <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></td></tr><tr><td>Op amp (741)</td><td><a href="https://cad281.github.io/ese123-lab6/">Lab 6</a></td></tr><tr><td>Power supply ±15 V</td><td><a href="https://cad281.github.io/ese123-lab6/">Lab 6</a></td></tr><tr><td>MPLAB X</td><td><a href="https://cad281.github.io/ese123-lab7/">Lab 7</a>, <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a>, <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a>, <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a>, <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a>, <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></td></tr><tr><td>ATmega4809</td><td><a href="https://cad281.github.io/ese123-lab7/">Lab 7</a>, <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a>, <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a>, <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a>, <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a>, <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></td></tr></tbody></table></div>
 </section>
 
 <section class="lab">
