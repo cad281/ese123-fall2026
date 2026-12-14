@@ -20,6 +20,13 @@ Labs 1–6 in plain words, a one-page formula sheet and 46 practice questions wi
 
 Extra quick review: the plain-English practice set with 16 lessons and 48 drill questions lives here: https://cad281.github.io/ese123-fall2026/midterm/plain-english/
 
+## Final exam review
+
+- **Interactive self-test** (46 questions, 6 topics, progress tracking): https://cad281.github.io/ese123-fall2026/final/
+- Text version: [final/study-guide.md](final/study-guide.md) · Printable [practice](final/print/ESE123%20Self-Test%20Practice.pdf) and [answer key](final/print/ESE123%20Self-Test%20Answer%20Key.pdf)
+- Notes: [lecture notes](notes/ESE123_Lecture_Notes.pdf) · [final review slides](notes/ESE123_Final_Review_Slides.pdf) · [cheat sheet](notes/ESE123_Cheat_Sheet.pdf)
+- **Claude study skill:** [skills/ese123-final-study](skills/ese123-final-study) — copy the folder into `~/.claude/skills/` and ask Claude "quiz me for the ESE 123 final".
+
 ## My lab reports (Jenny Chen)
 
 | Lab | Report | File |
