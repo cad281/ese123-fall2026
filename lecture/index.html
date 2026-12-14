@@ -1,0 +1,1741 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESE 123 Lecture Notes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, each lab section = explanation + a live instrument panel (scope screens stay dark like the real DSO-X) */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --ink:#17212b; --muted:#56636f; --line:#d2d8df;
+  --accent:#1d5bb8; --accent-soft:#dfe8f7; --warn:#b4480f; --warn-soft:#fbe9df; --ok:#17803d;
+  --ch1:#a87b00; --ch2:#11804a;
+  --scr:#0a1017; --grid:#26323f; --grid2:#3a4858; --c1s:#f3d417; --c2s:#3ddc6f; --curs:#e8eef5; --hl:rgba(120,180,255,.20); --part:rgba(255,140,60,.22);
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0;max-width:68ch}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.hero{padding-block:40px 24px;display:grid;gap:14px}
+.hero .lede{font-size:1.1rem;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
+section.lab{padding-block:40px 8px;border-top:1px solid var(--line);display:grid;gap:18px}
+.steps-tag{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.stack{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+canvas.scope{width:100%;aspect-ratio:10/8;display:block;border-radius:6px;background:var(--scr)}
+canvas.plot{width:100%;aspect-ratio:16/9;display:block}
+canvas.wide{width:100%;aspect-ratio:3/1;display:block;border-radius:6px;background:var(--scr)}
+.bezel{background:#1c232c;border-radius:10px;padding:10px;display:grid;gap:8px}
+.bezel .strip{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:.78rem;color:#c9d3dd}
+.strip .c1{color:#f3d417}.strip .c2{color:#3ddc6f}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctrls label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+select,input[type=number]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:.88rem;font-family:var(--f-mono);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button.key{background:#2b3440;color:#e7edf3;border-color:#3d4855}
+button.key.auto{background:#3b6fd1;border-color:#3b6fd1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--f-mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+.readout dt{color:var(--muted)}.readout dd{margin:0}
+.readout .hot{color:var(--accent);font-weight:600}
+.msg{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.msg.warn{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.why .panel h3{font-size:1.08rem}
+.why .panel p{font-size:.95rem}
+.formula{font-family:var(--f-mono);font-size:1.15rem;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px dashed var(--line);overflow-x:auto}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+tr.cur td{background:var(--accent-soft)}
+.freqs{display:flex;flex-wrap:wrap;gap:6px}
+.freqs button{padding:5px 9px;font-size:.8rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+svg text{font-family:var(--f-mono)}
+.schem .wire{stroke:var(--ink);stroke-width:2;fill:none}
+.schem .lbl{fill:var(--ink);font-size:11px}
+.schem .sub{fill:var(--muted);font-size:10px}
+.schem .p1{fill:var(--ch1);font-size:11px;font-weight:600}
+.schem .p2{fill:var(--ch2);font-size:11px;font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.part{display:grid;gap:4px;justify-items:start;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-body);font-size:.85rem}
+.part.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.part b{font-family:var(--f-mono);font-size:.8rem}
+.part svg{width:100%;height:40px}
+.detail{display:grid;gap:8px}
+ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.small{font-size:.86rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+.labnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.labnav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--panel)}
+.labnav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.fcard h3{font-size:1.05rem}
+.fcard .eq{font-family:var(--f-mono);font-size:1.12rem;padding:8px 10px;background:var(--bg);border-radius:6px;overflow-x:auto;white-space:pre}
+.fcard .when{font-size:.92rem}
+.fcard .vars{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.85rem;margin:0}
+.fcard .vars dt{font-family:var(--f-mono);color:var(--accent)}
+.fcard .vars dd{margin:0;color:var(--muted)}
+.fcard .ex{font-size:.86rem;border-top:1px dashed var(--line);padding-top:8px}
+.fcard .ex b{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:6px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{padding:5px 10px;font-size:.8rem}
+.qlist{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:72ch}
+.qlist li span{color:var(--muted);font-size:.9rem;display:block}
+.psu{background:#1c232c;border-radius:10px;padding:12px;display:grid;gap:8px;color:#d9e2ea;font-family:var(--f-mono)}
+.psu .lcd{background:#0d1a24;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline}
+.psu .big{font-size:1.7rem;color:#5ee08a;font-variant-numeric:tabular-nums}
+.psu .st{font-size:.8rem;padding:2px 8px;border-radius:4px;background:#26323f}
+.psu .st.cc{background:#c2410c;color:#fff}.psu .st.cv{background:#17803d;color:#fff}.psu .st.off{background:#3a4552;color:#aab}
+.plist{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:pq}
+.plist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:8px;counter-increment:pq}
+.plist .q::before{content:"Q" counter(pq) ". ";font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.plist details summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--accent)}
+.plist details[open] summary{margin-bottom:6px}
+.plist .ans{font-weight:700}
+.plist .work{font-size:.92rem;color:var(--muted)}
+/* xq: self-check quiz used by the lecture page and the lab "Lecture & exam practice" sections */
+.xq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.xq-bar .xq-meter{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.xq-bar .xq-meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+ol.xq-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:xq}
+ol.xq-list>li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;counter-increment:xq}
+ol.xq-list>li.ok{border-left-color:var(--ok)}
+ol.xq-list>li.no{border-left-color:var(--warn)}
+.xq-src{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.xq-src::before{content:"Q" counter(xq) " · ";color:var(--accent);font-weight:600}
+.xq-q{max-width:72ch}
+.xq-q pre,.xq-e pre{font-family:var(--f-mono);font-size:.82rem;background:var(--scr);color:#dfe7ef;padding:10px 12px;border-radius:8px;overflow-x:auto;margin:6px 0}
+.xq-q code,.xq-e code{font-family:var(--f-mono);font-size:.88em}
+.xq-q img{max-width:min(100%,420px);border-radius:8px;border:1px solid var(--line);display:block;margin-top:8px;background:#fff}
+.xq-q ul{margin:6px 0 0;padding-left:1.2em}
+.xq-opts{display:grid;gap:6px}
+.xq-opts label{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.xq-opts label:hover{border-color:var(--accent)}
+.xq-opts label.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.xq-opts label.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.xq-opts input{margin-top:5px;accent-color:var(--accent)}
+.xq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xq-row input[type=text]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:150px}
+.xq-fb{font-family:var(--f-mono);font-size:.85rem}
+.xq-fb.ok{color:var(--ok)}.xq-fb.no{color:var(--warn)}
+.xq-ans{display:none;gap:6px;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.xq-ans.show{display:grid}
+.xq-ans b.xq-a{font-family:var(--f-mono)}
+.xq-e{font-size:.93rem;white-space:pre-line}
+.xq-self{display:flex;gap:6px;flex-wrap:wrap}
+/* lecture figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.figs figure img{width:100%;height:auto;display:block;cursor:zoom-in;background:#222}
+.figs figcaption{font-size:.86rem;padding:8px 10px;color:var(--muted)}
+.figs.more figure img{aspect-ratio:4/3;object-fit:cover}
+dialog.zoom{border:none;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog.zoom::backdrop{background:rgba(0,0,0,.82)}
+dialog.zoom img{max-width:96vw;max-height:90vh;display:block;border-radius:8px}
+dialog.zoom p{color:#eee;font-size:.9rem;margin:6px 0 0;max-width:none}
+ol.steps{margin:0;padding-left:1.4em;display:grid;gap:8px;max-width:72ch}
+ol.steps li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.ex h3::before{content:"Worked example · ";color:var(--accent);font-family:var(--f-mono);font-size:.8rem;font-weight:400}
+.ex ol{margin:0;padding-left:1.3em;display:grid;gap:4px;font-family:var(--f-mono);font-size:.9rem}
+.ex .res{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.labchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.labchips a{font-family:var(--f-mono);font-size:.78rem;text-decoration:none;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.labchips a:hover{border-color:var(--accent)}
+details.raw{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+details.raw summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+details.raw .rawtxt{margin-top:10px;font-size:.9rem;display:grid;gap:2px}
+details.raw .rawtxt h4{font-family:var(--f-display);font-size:1.05rem;margin:10px 0 2px}
+details.raw .rawtxt p{max-width:none}
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.tocgrid a{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.tocgrid a:hover{border-color:var(--accent)}
+.tocgrid a small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.leclinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.leclinks a{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.leclinks a:hover{border-color:var(--accent)}
+.leclinks a b{font-family:var(--f-display);font-size:1.08rem}
+.leclinks a span{font-size:.88rem;color:var(--muted)}
+.leclinks img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#2a2f36}
+nav.labnav a.lec{font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+<div class="eyebrow">ESE 123 · Fall 2026 · Lecture notes</div>
+<h1>Lecture notes, step by step</h1>
+<p class="lede">Every lecture of ESE 123 in plain words: what each idea means, how to use it step by step, the slides from class, worked examples, and a short quiz after each lecture. Each lecture says which lab uses it, and each lab page links back here.</p>
+<nav class="labnav" aria-label="All labs"><a href="https://cad281.github.io/ese123-fall2026/">⌂ Home</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/lecture/" aria-current="page">Lecture notes</a><span>ESE 123 labs:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a> <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a> <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a> <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a> <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a> <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a> <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a> <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></nav>
+</header>
+<section class="lab" id="contents"><h2>Contents</h2><div class="tocgrid"><a href="#intro"><small>01 · Lecture 1 · 8/26 · Lab 1</small>Units, forces, voltage, current & power</a><a href="#ground"><small>02 · Lecture 2 · 8/28 · Lab 1, 2</small>Prefixes, ground & current direction</a><a href="#ohm"><small>03 · Lecture 3 · 9/4 · Lab 1, 2</small>Ohm’s law, sign conventions & resistor power</a><a href="#rating"><small>04 · Lecture 3–4 · Lab 1, 3</small>Colour code, power rating, derating & standard values</a><a href="#sources"><small>05 · Lecture 4 · Lab 1</small>Real sources: constant voltage / constant current</a><a href="#kvl"><small>06 · Lecture 5 · Lab 2, 3</small>Lumped circuits & Kirchhoff’s voltage law</a><a href="#kcl"><small>07 · Lecture 6 · 9/16 · Lab 2, 3</small>KCL, series & parallel, voltage divider</a><a href="#meters"><small>08 · Lecture 6–7 · Lab 2</small>Voltmeters, ammeters, ohmmeters & the DMM</a><a href="#circuits"><small>09 · Lecture 8 · 9/18 · Lab 3</small>Circuit practice & SPICE simulation</a><a href="#signals"><small>10 · Lecture 9 · Lab 4, 5</small>Signals: DC, periodic waves & RMS</a><a href="#scope"><small>11 · Lecture 10 · Lab 4, 5</small>Oscilloscope, probe grounding, triggering & the function generator</a><a href="#cap"><small>12 · Lecture 11 · Lab 5, 12</small>Capacitors</a><a href="#opamp"><small>13 · Lecture 12 · Lab 6, 11</small>Op amps: VCVS, inverting, non-inverting, transimpedance</a><a href="#numbers"><small>14 · Lecture 13 · Lab 7, 8, 9</small>Analog vs digital & number systems</a><a href="#mcu"><small>15 · Lecture 13–14 · Lab 7</small>Microcontrollers, the ALU & assembly language</a><a href="#ports"><small>16 · Lecture 15 (Lesson 13) · Lab 8</small>Ports & C, Morse, LED drivers, ESD & electrical safety</a><a href="#buttons"><small>17 · Lecture 16 · Lab 9</small>Switches, bit masks, if statements & the multiplexed display</a><a href="#timing"><small>18 · Lecture 17 · Lab 10</small>Timing: oscillators, the real-time counter & seconds display</a><a href="#adc"><small>19 · Lecture 18 · Lab 11, 12</small>The ADC, functions & measuring energy</a><a href="#usb"><small>20 · Lecture 19–20 · Lab 12, 11</small>USB, USB-C charging, do/while, XOR & the complete code</a><a href="#plasma"><small>21 · Last lecture</small>Extra: electric fields in gases & plasma</a></div>
+<h3>Which lecture goes with which lab</h3><div class="tblwrap"><table><thead><tr><th>Lab</th><th>Topic</th><th>Lectures to read first</th></tr></thead><tbody><tr><td><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a></td><td>DC Power &amp; Ohm&#x27;s Law</td><td><a href="#intro">1. Units, forces, voltage, current &amp; power</a>, <a href="#ground">2. Prefixes, ground &amp; current direction</a>, <a href="#ohm">3. Ohm’s law, sign conventions &amp; resistor power</a>, <a href="#rating">4. Colour code, power rating, derating &amp; standard values</a>, <a href="#sources">5. Real sources: constant voltage / constant current</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab2/">Lab 2</a></td><td>Digital Multimeter</td><td><a href="#ground">2. Prefixes, ground &amp; current direction</a>, <a href="#ohm">3. Ohm’s law, sign conventions &amp; resistor power</a>, <a href="#kvl">6. Lumped circuits &amp; Kirchhoff’s voltage law</a>, <a href="#kcl">7. KCL, series &amp; parallel, voltage divider</a>, <a href="#meters">8. Voltmeters, ammeters, ohmmeters &amp; the DMM</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></td><td>SPICE &amp; Soldering</td><td><a href="#rating">4. Colour code, power rating, derating &amp; standard values</a>, <a href="#kvl">6. Lumped circuits &amp; Kirchhoff’s voltage law</a>, <a href="#kcl">7. KCL, series &amp; parallel, voltage divider</a>, <a href="#circuits">9. Circuit practice &amp; SPICE simulation</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab4/">Lab 4</a></td><td>Function Generator &amp; Scope</td><td><a href="#signals">10. Signals: DC, periodic waves &amp; RMS</a>, <a href="#scope">11. Oscilloscope, probe grounding, triggering &amp; the function generator</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab5/">Lab 5</a></td><td>Capacitors &amp; Scope</td><td><a href="#signals">10. Signals: DC, periodic waves &amp; RMS</a>, <a href="#scope">11. Oscilloscope, probe grounding, triggering &amp; the function generator</a>, <a href="#cap">12. Capacitors</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab6/">Lab 6</a></td><td>Operational Amplifiers</td><td><a href="#opamp">13. Op amps: VCVS, inverting, non-inverting, transimpedance</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab7/">Lab 7</a></td><td>Assembly Language &amp; Buzzer</td><td><a href="#numbers">14. Analog vs digital &amp; number systems</a>, <a href="#mcu">15. Microcontrollers, the ALU &amp; assembly language</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab8/">Lab 8</a></td><td>SOS in C</td><td><a href="#numbers">14. Analog vs digital &amp; number systems</a>, <a href="#ports">16. Ports &amp; C, Morse, LED drivers, ESD &amp; electrical safety</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab9/">Lab 9</a></td><td>Stopwatch &amp; Timer</td><td><a href="#numbers">14. Analog vs digital &amp; number systems</a>, <a href="#buttons">17. Switches, bit masks, if statements &amp; the multiplexed display</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab10/">Lab 10</a></td><td>Crystal &amp; Clock</td><td><a href="#timing">18. Timing: oscillators, the real-time counter &amp; seconds display</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab11/">Lab 11</a></td><td>ADC &amp; USB Charger</td><td><a href="#opamp">13. Op amps: VCVS, inverting, non-inverting, transimpedance</a>, <a href="#adc">19. The ADC, functions &amp; measuring energy</a>, <a href="#usb">20. USB, USB-C charging, do/while, XOR &amp; the complete code</a></td></tr><tr><td><a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></td><td>USB-C &amp; Final Assembly</td><td><a href="#cap">12. Capacitors</a>, <a href="#adc">19. The ADC, functions &amp; measuring energy</a>, <a href="#usb">20. USB, USB-C charging, do/while, XOR &amp; the complete code</a></td></tr></tbody></table></div>
+<div class="msg">Your quiz progress is saved in this browser. Total: 82 lecture questions, plus the exam-style questions on each lab page.</div></section>
+<section class="lab" id="intro">
+<div class="steps-tag">Lecture 1 · 8/26</div>
+<h2>1 · Units, forces, voltage, current & power</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1 · DC Power &amp; Ohm&#x27;s Law</a></div>
+<div class="msg">Electrical engineering starts with one idea: <b>charges push and pull on each other</b>. Moving a charge against that push takes work. <b>Voltage</b> is that work per coulomb, <b>current</b> is how many coulombs pass per second, and <b>power</b> is voltage × current. Everything else in ESE 123 is built on these three.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>The SI base units.</b> Everything is built from seven: metre, kilogram, second, ampere (charge flow), kelvin (absolute temperature: 0 K is absolute zero), mole and candela (how bright light looks to people).</li><li><b>Four forces of nature.</b> The <i>strong</i> force holds the nucleus (quarks) together; the <i>weak</i> force controls radioactive decay; <i>gravity</i> holds planets together but is extremely weak; the <i>electromagnetic</i> force holds atoms and molecules together and is the basis of all electrical engineering.</li><li><b>Coulomb’s law vs gravity.</b> F = q₁q₂/(4πε₀d²) for charges and F = G·m₁m₂/d² for masses. Same shape, but for two electrons the electric force is about 10⁴² times bigger. Mass is always positive (only attracts); charge can be + or − (like charges repel, opposite charges attract).</li><li><b>Work → voltage.</b> Lifting a mass m by height h stores energy W = m·g·h, so g·h is “work per kilogram”. Pushing a charge q stores W = V·q, so <b>V is work per coulomb</b>: 1 V = 1 J/C. Voltage is the “pressure” that pushes current.</li><li><b>Typical voltages:</b> AA battery 1.5 V, wall outlet 120 V (rms), high-voltage transmission line ~500 kV.</li><li><b>Power = work per time.</b> Carrying an anvil up a hill slowly and catching it when it falls involve the same energy, but catching takes milliseconds, so the power is huge. 1 W = 1 J/s. Current is charge per time: 1 A = 1 C/s. Multiply: V × I = (J/C)·(C/s) = J/s = W.</li><li><b>Why we measure V and I.</b> Energy and power are hard to measure directly in a circuit, so we measure voltage and current, multiply them to get power, and add power over time to get energy (you do exactly this in Lab 12).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image40.jpg" alt="Gravitational force: F = G·m₁m₂/d², with G = 6.67×10⁻¹¹ N·m²/kg²."><figcaption>Gravitational force: F = G·m₁m₂/d², with G = 6.67×10⁻¹¹ N·m²/kg².</figcaption></figure><figure><img loading="lazy" src="img/image24.jpg" alt="Electrostatic force between two charges 53 pm apart: about 8.24×10⁻⁸ N, compared with 3.63×10⁻⁴⁷ N of gravity."><figcaption>Electrostatic force between two charges 53 pm apart: about 8.24×10⁻⁸ N, compared with 3.63×10⁻⁴⁷ N of gravity.</figcaption></figure><figure><img loading="lazy" src="img/image57.jpg" alt="Electrostatic vs gravity: the energy a 1.5 V battery gives one electron."><figcaption>Electrostatic vs gravity: the energy a 1.5 V battery gives one electron.</figcaption></figure></div>
+<div class="ex"><h3>Battery energy vs gravity for one electron</h3><ol><li>Electric: E = V·q = 1.5 V × 1.602×10⁻¹⁹ C</li><li>= 2.40×10⁻¹⁹ J</li><li>Gravity: E = m·g·h = 9.109×10⁻³¹ kg × 9.8 m/s² × 0.05 m</li><li>= 4.46×10⁻³¹ J</li></ol><div class="res">→ The battery gives the electron about 10¹¹ times more energy than lifting it 5 cm.</div></div>
+<div class="why"><div class="panel"><h3>A note on the class notes</h3><p>The class notes say the weak force holds the nucleus together. In standard physics the strong force binds the nucleus; the weak force causes radioactive (beta) decay.</p></div><div class="panel"><h3>Units chain</h3><p>J = N·m · V = J/C · A = C/s · W = J/s = V·A</p></div></div>
+<details class="raw"><summary>More slide photos from this lecture (1)</summary><div class="figs more" style="margin-top:10px"><figure><img loading="lazy" src="img/image155.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure></div></details>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="intro"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Introduction (8/26)</h4>
+<h4>Grading							link</h4>
+<p>Pre-lab and Labs 	40%</p>
+<p>Quizzes 	10%</p>
+<p>Drop lowest quiz score</p>
+<p>Midterm exam 	20%</p>
+<p>Final exam 	30%</p>
+<p>Labs start meeting on September 10th</p>
+<h4>SI base units</h4>
+<p>Meter</p>
+<p>Kilogram</p>
+<p>Second</p>
+<p>Candela</p>
+<p>Human perception of light (how bright the light is)</p>
+<p>Mole</p>
+<p>Kelvin : Temperature (represent an absolute 0 with 0 K, average kinetic energy)</p>
+<p>Fahrenheit was used because people were uncomfortable of using negative numbers</p>
+<p>Ampere : the amount of electrical charge in motion per unit time</p>
+<p>Cannot sense unless out of hand</p>
+<h4>Four Fundamental Forces</h4>
+<p>Strong force is responsible for holding together quarks in subatomic particles like proton</p>
+<p>Electromagnetic force is responsible for holding atoms together, bonding atoms together into molecules, and molecules together into solids.</p>
+<p>This is the force that mediates the attraction between positive and negative charge and is the basis for all electrical engineering from radio to computers.</p>
+<p>Weak force is responsible for holding the atomic nucleus together</p>
+<p>Gravitational force is the very weak force that is responsible for holding the stars and planets together and keeps them from floating off into space.</p>
+<h4>Gravitational Force</h4>
+<p>F = gm = weight</p>
+<h4>Electrostatic Force</h4>
+<p>= 8.85 x 10-12</p>
+<p>Mass = mass (measure in kilograms) is always positive</p>
+<p>q = quantity of charge (measured in coulombs) can be negative or positive</p>
+<p>Attract</p>
+<p>Repel</p>
+<p>Electromagnetic Force</p>
+<p>x</p>
+<p>x</p>
+<p>Gravitational Force</p>
+<p>x</p>
+<p>Electrostatic force cancels each other out so no unbalance charges</p>
+<p>Long distance - electromagnetic force</p>
+<p>Short distance - gravitational force</p>
+<p>Work is done in moving charges</p>
+<p>W = g • h • m	Ue = W = V • q</p>
+<p>gh = work per unit mass	V = Work per unit charge or VOLTAGE</p>
+<p>1 volt = joules per coulomb</p>
+<p>Voltage is the pressure that pushes current through a circuit and does work.</p>
+<p>Typical voltages</p>
+<p>Battery = 1.5 volts</p>
+<p>Wall outlet = 120 V</p>
+<p>Transmission line = 500 kV</p>
+<h4>Electrostatic vs gravity</h4>
+<p>Energy = voltage • charge</p>
+<p>1.5V = 1.5 J / C</p>
+<p>Electron charge = 1.602 x 10-19 C</p>
+<p>Energy = 1.5 V x 1.602 x 10-19 C = 2.403 x 10-19 C</p>
+<p>Energy = mass  g  h</p>
+<p>= 9.109 x 10-31 kg  9.7639 m/s2  0.05 m</p>
+<p>= 4.447 x 10-31 J</p>
+<h4>Work / Energy</h4>
+<p>Work is done in moving charges</p>
+<p>W =  = Ug = g • h • m	Ue = W = V • q</p>
+<p>gh = work per unit mass	V = Work per unit charge or VOLTAGE</p>
+<p>Energy has units of joules: 1 joule = 1 Nm	1 volt = joules per coulomb</p>
+<p>Voltage is the pressure that pushes current through a circuit and does work.</p>
+<p>Ue = potential energy due to an electric field</p>
+<p>Instead of moving objects up a hill to store gravitational potential energy, we are forcing an electric charge closer to another charge (forcing charges to move against their electric force).</p>
+<p>This potential energy can be released later by allowing the charges to move in the direction of their electric forces</p>
+<h4>Work / Power</h4>
+<p>Carry an anvil up a hill, Catch it if it was dropped</p>
+<p>Difference of the power is time</p>
+<p>Carry up the hill can take a long time so power is low</p>
+<p>Catch it requires a short amount of time so power is high</p>
+<p>Power = work per time (the rate at which energy is converted)</p>
+<p>Units = joule / sec or watt	q / t = A = charge flow rate (flow of charge) or CURRENT</p>
+<p>1 watt = 1 joule / second	1 amp = 1 coulomb per second</p>
+<p>= work per unit mass</p>
+<p>m / t = flow rate</p>
+<p>Power is the product of voltage and current</p>
+<p>*Since energy and power are not easily measured in electrical systems, we measure voltage and current instead and multiply them to obtain power. From power we can calculate energy.</p></div></details>
+</section>
+<section class="lab" id="ground">
+<div class="steps-tag">Lecture 2 · 8/28</div>
+<h2>2 · Prefixes, ground & current direction</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1 · DC Power &amp; Ohm&#x27;s Law</a><a href="https://cad281.github.io/ese123-lab2/">Lab 2 · Digital Multimeter</a></div>
+<div class="msg">Before measuring anything you need a <b>reference</b>. Heights are measured from sea level; voltages are measured from <b>ground</b>. And every current needs a <b>reference direction</b> (an arrow) so a negative answer has a meaning.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Learn the prefixes</b> (you’ll use them in every lab): G = 10⁹, M = 10⁶, k = 10³, m = 10⁻³, µ = 10⁻⁶, n = 10⁻⁹, p = 10⁻¹², f = 10⁻¹⁵. Example: 4.7 kΩ = 4700 Ω, 330 µA = 0.000330 A.</li><li><b>Height needs a reference.</b> A window 12 m above the street: h(window rel. street) = +12 m, h(street rel. window) = −12 m. The sign says “above” or “below”.</li><li><b>Ground is the electrical sea level.</b> Electrons move until the planet is (nearly) one potential, so the earth is a good-enough equipotential reference. Buildings drive a metal rod into the earth and wire it to the round pin of every outlet.</li><li><b>Current reference arrow.</b> Draw an arrow for the current. If the answer comes out negative, the real current flows the other way.</li><li><b>Conventional current</b> is the direction positive charges would move. In wires, electrons (negative) actually move the opposite way, so the arrow points opposite to electron motion.</li><li><b>Safety in the power system.</b> The ground pin on a plug is longer: it connects first and disconnects last. On utility poles the top wire is a ground wire that carries lightning strikes down the pole.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image1.jpg" alt="Conventional current (positive charges, left) vs electron current (right): same circuit, opposite arrows."><figcaption>Conventional current (positive charges, left) vs electron current (right): same circuit, opposite arrows.</figcaption></figure><figure><img loading="lazy" src="img/image174.jpg" alt="Plug: power, neutral and the longer ground pin."><figcaption>Plug: power, neutral and the longer ground pin.</figcaption></figure><figure><img loading="lazy" src="img/image151.jpg" alt="Back of a bench instrument: the ground connection is tied to the chassis."><figcaption>Back of a bench instrument: the ground connection is tied to the chassis.</figcaption></figure><figure><img loading="lazy" src="img/image80.jpg" alt="Water analogy: flow is proportional to height (pressure), like current to voltage."><figcaption>Water analogy: flow is proportional to height (pressure), like current to voltage.</figcaption></figure></div>
+<div class="ex"><h3>Using prefixes</h3><ol><li>2.2 MΩ = 2.2 × 10⁶ Ω = 2 200 000 Ω</li><li>15 mA = 15 × 10⁻³ A = 0.015 A</li><li>P = V·I = 5 V × 15 mA = 75 mW</li></ol><div class="res">→ 75 mW = 0.075 W</div></div>
+<div class="why"><div class="panel"><h3>Ground is a choice</h3><p>Any node can be called ground. In ESE 123 the black terminal of the supply (the − side) is usually ground, and every probe ground clip connects there.</p></div><div class="panel"><h3>Negative answers are fine</h3><p>A current of −2 mA just means 2 mA flowing opposite to the arrow you drew.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="ground"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Second Lesson (8/28)</h4>
+<h4>Units</h4>
+<p>Unit</p>
+<p>Property</p>
+<p>Alternate</p>
+<p>joule</p>
+<p>J</p>
+<p>work</p>
+<p>N m</p>
+<p>watt</p>
+<p>W</p>
+<p>Power</p>
+<p>J / s</p>
+<p>coulomb</p>
+<p>C</p>
+<p>Charge</p>
+<p>A s</p>
+<p>volt</p>
+<p>V</p>
+<p>Potential</p>
+<p>J / C</p>
+<p>ampere</p>
+<p>A</p>
+<p>Current</p>
+<p>C / s</p>
+<p>prefix</p>
+<p>multiplier</p>
+<p>Giga</p>
+<p>G</p>
+<p>109</p>
+<p>Mega</p>
+<p>M</p>
+<p>106</p>
+<p>kilo</p>
+<p>k</p>
+<p>103</p>
+<p>100</p>
+<p>milli</p>
+<p>m</p>
+<p>10-3</p>
+<p>micro</p>
+<p>µ</p>
+<p>10-6</p>
+<p>nano</p>
+<p>n</p>
+<p>10-9</p>
+<p>pico</p>
+<p>p</p>
+<p>10-12</p>
+<p>femto</p>
+<p>f</p>
+<p>10-15</p>
+<h4>Height reference level : Ground level, Sea level</h4>
+<p>Sign indicates if the height is above or below sea level</p>
+<p>- 81 m (81 m below sea level)</p>
+<h4>Sea Level</h4>
+<p>Available to much of the world’s population</p>
+<p>Water moves to equalize potential energy</p>
+<p>Result is a perfect sphere (ellipsoid)</p>
+<p>Result is a good enough geoid</p>
+<h4>Ground</h4>
+<p>Available to much of the world’s population</p>
+<p>Electrons move to equalize potential energy</p>
+<p>Result is a perfect good enough equipotential reference</p>
+<p>Consider an apartment window that is 12 meters above a street.</p>
+<p>hWS = 12m</p>
+<p>hWS = the height of the window relative to the street</p>
+<p>hSW =  -12m</p>
+<p>hSW = the height of the street relative to the window.</p>
+<p>The electrical equivalent of sea level is ‘ground’, which is the potential of the planet earth.</p>
+<p>Typically, buildings have at least one metallic rod driven into the earth to establish a ground reference and this reference is wired to the round connection provided in every outlet in the building.</p>
+<p>For current reference direction:</p>
+<p>The reference direction of current is just an arrow with the way the current is moving.</p>
+<p>In conventional current, the direction of current flow is the direction of motion of positive charges. Positive charges don&#x27;t move and the current is actually carried by negatively charged electrons. As a result, the arrow that we use to indicate current direction points opposite to the actual direction in which electrons move.</p>
+<h4>Power Supply</h4>
+<p>Ground on the outlet is longer and it connects first and disconnects last for safety purposes</p>
+<p>The first top wire is a ground conductor that transmits lightning strikes to the ground through the pole</p>
+<p>The three wires under the first wire on the pole are the power conductors that give electricity power.</p>
+<p>Most times the ground is moist enough to handle the current, but if the ground is too dry, people may get a nuisance shock when stepping on the ground.</p>
+<p>E-fields cause induced-voltage nuisance shocks when a person touches an ungrounded metal object or other conductor, such as a vehicle parked on or slightly off the right of way. Nuisance shock will not harm the recipient but could be startling.</p>
+<p>1309 m(4293 ft)507 km(315 mi)160 m/s</p>
+<p>1309 m</p>
+<p>(4293 ft)</p>
+<p>507 km</p>
+<p>(315 mi)</p>
+<p>160 m/s</p>
+<p>Rock travel at 160 m/s but it’s not possible since other factors are not taken into account</p>
+<p>Flow should be proportional to the height but it is much more complicated in real life.</p>
+<p>Resistors</p>
+<p>Cut into multiples parts to increase the distance the current will travel and it has stripes on the outer part to classify the value of resistance</p></div></details>
+</section>
+<section class="lab" id="ohm">
+<div class="steps-tag">Lecture 3 · 9/4</div>
+<h2>3 · Ohm’s law, sign conventions & resistor power</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1 · DC Power &amp; Ohm&#x27;s Law</a><a href="https://cad281.github.io/ese123-lab2/">Lab 2 · Digital Multimeter</a></div>
+<div class="msg">A resistor turns voltage into a proportional current: <b>V = I·R</b>. The power it turns into heat is <b>P = V·I = I²R = V²/R</b>. Every resistor has a power rating, and exceeding it makes it hot, then burnt.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Ohm’s law:</b> V = I·R. Conductance G = 1/R (siemens, S), so I = G·V. R is in V/A = Ω.</li><li><b>I–V graph:</b> if you plot current (y) against voltage (x), a resistor gives a straight line through the origin with <b>slope = G = 1/R</b>. A steeper line = smaller resistance. (Lab 1 does exactly this.)</li><li><b>Draw schematics neatly:</b> positive voltages at the top, inputs on the left, wires only horizontal/vertical, as few crossings as possible.</li><li><b>Active sign convention</b> (sources): the current arrow <i>leaves</i> the + terminal; V·I = power <i>delivered</i>.</li><li><b>Passive sign convention</b> (resistors and everything else): the current arrow <i>enters</i> the + terminal; V·I = power <i>absorbed</i>. Ohm’s law V = IR is written with the passive convention.</li><li><b>Models:</b> “All models are wrong, some are useful.” Ohm’s law is a model: it fits resistors well but not LEDs, whose I–V curve bends sharply.</li><li><b>Power in a resistor:</b> P = V·I. Substitute Ohm’s law: P = I²R = V²/R. The resistor converts this electrical power into heat.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image150.jpg" alt="A schematic: a source and a resistor drawn the standard way."><figcaption>A schematic: a source and a resistor drawn the standard way.</figcaption></figure><figure><img loading="lazy" src="img/image78.jpg" alt="Sign conventions: current into + (passive) vs out of + (active)."><figcaption>Sign conventions: current into + (passive) vs out of + (active).</figcaption></figure><figure><img loading="lazy" src="img/image125.jpg" alt="Resistor power: P = V·I."><figcaption>Resistor power: P = V·I.</figcaption></figure><figure><img loading="lazy" src="img/image86.jpg" alt="Analogy: a spring (F = y·k) behaves like a resistor (V = I·R)."><figcaption>Analogy: a spring (F = y·k) behaves like a resistor (V = I·R).</figcaption></figure><figure><img loading="lazy" src="img/image101.jpg" alt="Differential resistance of an LED: R = ΔV/ΔI from two points on its curve."><figcaption>Differential resistance of an LED: R = ΔV/ΔI from two points on its curve.</figcaption></figure><figure><img loading="lazy" src="img/image122.jpg" alt="I–V curves with lines of constant power: ¼ W, 1 W, …"><figcaption>I–V curves with lines of constant power: ¼ W, 1 W, …</figcaption></figure></div>
+<div class="ex"><h3>Current and power in a resistor</h3><ol><li>R = 4.7 kΩ, V = 12 V</li><li>I = V/R = 12 / 4700 = 2.55 mA</li><li>P = V²/R = 144 / 4700 = 30.6 mW</li></ol><div class="res">→ Well under a ¼ W rating.</div></div>
+<div class="why"><div class="panel"><h3>Slope trick</h3><p>On an I-vs-V plot the slope is 1/R. On a V-vs-I plot the slope is R. Check which axis is which!</p></div><div class="panel"><h3>Ohm’s law isn’t universal</h3><p>It applies to resistors (linear parts), not to LEDs, diodes or transistors.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="ohm"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Ohm’s Law (9/4)</h4>
+<p>V = I • R</p>
+<p>I = G • V 	V = I/G</p>
+<p>G = I/V	R = 1/G</p>
+<p>R is called resistance and has units of V/A or ohm (Ω)</p>
+<p>G is called conductance and has units of A/V or siemens (s)</p>
+<p>V is called voltage and has units of one joule per coulomb or volt (V)</p>
+<p>I is called current and has units of one coulomb per second or ampere (A)</p>
+<p>In a resistor there is a positive and negative terminal at the end that is connected to the same sign of a power supply</p>
+<h4>Schematic diagrams:</h4>
+<p>Positive voltages at top of page</p>
+<p>Inputs on left side of page</p>
+<p>Wires run horizontally or vertically</p>
+<p>Minimize wire crossings</p>
+<h4>Sign Conventions</h4>
+<h4>Active sign convention:</h4>
+<p>Used for devices that usually deliver power to the circuit (e.g. power supplies)</p>
+<p>Current arrow leaves from the positive terminal</p>
+<p>The product of voltage and current is power delivered to the circuit</p>
+<h4>Passive sign convention:</h4>
+<p>Used for everything that is not active (e.g. resistors)</p>
+<p>Current arrow enters the positive terminal</p>
+<p>The product of voltage and current is power dissipated by the component</p>
+<p>heighttimeAt birthToday</p>
+<p>height</p>
+<p>time</p>
+<p>At birth</p>
+<p>Today</p>
+<p>Models</p>
+<p>This model shows the growth of a human to its height, but humans do not grow at a linear rate compared to their height.</p>
+<p>All models are wrong, some models are useful</p>
+<h4>Resistor Power Disspiation</h4>
+<p>Electrical power is the product of the voltage across the resistor and the current through the resistor:</p>
+<p>Power: P = V • I	Ohm’s Law: V = I • R</p>
+<p>For P = ¼ W:	Power: = V • I = I2 • R</p>
+<p>¼ = V • I	At maximum: Pmax = I2max • R</p>
+<p>I = 	Imax =</p>
+<p>I = V / R	At maximum: Pmax =</p>
+<p>P = V • I = V (V / R) = V2 / R	Vmax =</p>
+<p>This is the electrical power delivered to the resistor. The resistor converts the electrical power into thermal (heat) power.</p></div></details>
+</section>
+<section class="lab" id="rating">
+<div class="steps-tag">Lecture 3–4</div>
+<h2>4 · Colour code, power rating, derating & standard values</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1 · DC Power &amp; Ohm&#x27;s Law</a><a href="https://cad281.github.io/ese123-lab3/">Lab 3 · SPICE &amp; Soldering</a></div>
+<div class="msg">How do you read a resistor, and how hard can you push it? The <b>colour bands</b> give the value and tolerance. The <b>power rating</b> sets the maximum voltage or current. Good engineers <b>derate</b>: they stay well below the rating.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>4-band colour code:</b> digit, digit, multiplier, tolerance. Black 0, brown 1, red 2, orange 3, yellow 4, green 5, blue 6, violet 7, grey 8, white 9. Gold = ±5%.</li><li><b>Example:</b> yellow-violet-orange-gold = 4, 7, ×10³ = 47 000 Ω ± 5%. The tolerance band is spaced a little apart so you know which end to start from.</li><li><b>Maximum voltage</b> from the rating: P = V²/R → V<sub>max</sub> = √(P·R). <b>Maximum current:</b> P = I²R → I<sub>max</sub> = √(P/R).</li><li><b>Derating</b> means using a part at a fraction of its rating (a safety factor), like an elevator rated for 4500 lb that really holds much more. Heat speeds up wear: temperature rises with power, and high temperature shortens a part’s life.</li><li><b>Why it matters:</b> safety factors below 1 cause disasters (the class examples: the Titan submersible, the Citicorp building, overheating CPUs). The Code of Hammurabi (1754 BC) already made builders responsible for houses that fell down.</li><li><b>Standard values:</b> with ±10% tolerance, a 1000 Ω part can be 900–1100 Ω. The next value should start where this one ends: 1.1·R₀ = 0.9·R₁ → R₁ = 1.222·R₀. That gives about 12 values per decade (E12: 10, 12, 15, 18, 22, 27, 33, 39, 47, 56, 68, 82). ±5% gives 24 per decade (E24).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image26.jpg" alt="4-band and 5-band resistor colour code chart."><figcaption>4-band and 5-band resistor colour code chart.</figcaption></figure><figure><img loading="lazy" src="img/image172.jpg" alt="Reading a colour code: brown-black-red = 10 × 10² = 1000 Ω ± 5%."><figcaption>Reading a colour code: brown-black-red = 10 × 10² = 1000 Ω ± 5%.</figcaption></figure><figure><img loading="lazy" src="img/image175.jpg" alt="Rated power depends on linearity, accuracy, ambient temperature, installation and lifetime."><figcaption>Rated power depends on linearity, accuracy, ambient temperature, installation and lifetime.</figcaption></figure><figure><img loading="lazy" src="img/image176.jpg" alt="Standard values: Rₙ = R₀·1.21ⁿ, the 10% and 5% series."><figcaption>Standard values: Rₙ = R₀·1.21ⁿ, the 10% and 5% series.</figcaption></figure><figure><img loading="lazy" src="img/image98.jpg" alt="Standard value table: 10^(n/12) rounded."><figcaption>Standard value table: 10^(n/12) rounded.</figcaption></figure></div>
+<div class="ex"><h3>Maximum voltage on a 2 W, 120 Ω resistor</h3><ol><li>P = V²/R → V = √(P·R)</li><li>V = √(2 × 120) = √240</li><li>= 15.5 V</li></ol><div class="res">→ −15.5 V ≤ V ≤ 15.5 V</div></div>
+<div class="ex"><h3>Derate a 3 W, 220 Ω resistor by a factor of 2</h3><ol><li>P_max = 3 W / 2 = 1.5 W</li><li>P = I²R → I = √(P/R)</li><li>I = √(1.5 / 220) = 0.0826 A</li></ol><div class="res">→ I_max = 82.6 mA</div></div>
+<div class="why"><div class="panel"><h3>Quick check</h3><p>¼ W, 100 Ω → V_max = √25 = 5 V. ¼ W, 1 kΩ → V_max = 15.8 V.</p></div><div class="panel"><h3>Why ×1.222?</h3><p>(1+tolerance)/(1−tolerance) = 1.1/0.9 = 1.222, and 1.222¹² ≈ 10.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="rating"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>4 - Band code:</p>
+<p>First yellow (second purple) • (orange)</p>
+<p>47 • 103 = 47,000 Ω</p>
+<p>Gold = 5% tolerance</p>
+<p>47,000  5% Ω</p>
+<p>_ _ • 10 _  _ %</p>
+<p>The last stripe is typically further than other stripes to differentiate between others.</p>
+<p>Example:</p>
+<p>What is the maximum voltage that can be safely applied to a 2 watt, 120 ohm resistor?</p>
+<p>Vmax =</p>
+<p>-15.5 V ≤ Vop ≤ 15.5 V</p>
+<p>Derating</p>
+<p>What happens if you put 4501 pounds on this elevator?</p>
+<p>The elevator operates normally</p>
+<p>The elevator refuses to move</p>
+<p>The elevator falls, necessitating rescue of all on board</p>
+<p>The elevator plummets, killing all on board</p>
+<p>Cheaper and better as letters are closer to the top</p>
+<p>Elevators are designed with a large safety factor.</p>
+<p>Safety Factor &lt; 1</p>
+<p>Oceangate Titan</p>
+<p>Strobe light power supply (fins fall off)</p>
+<p>Citibank building</p>
+<p>Intel Raptor Lake</p>
+<h4>Temperatures</h4>
+<p>∆q = N change • q gate</p>
+<p>∆t</p>
+<p>I = ∆q</p>
+<p>P = I •</p>
+<p>T</p>
+<p>Temperature is proportional to Power</p>
+<p>High temperatures increase degradation rate</p>
+<h4>Code of Hammurabi</h4>
+<p>1754 BC</p>
+<p>Babylonian king Hammurabi</p>
+<p>Early written law</p>
+<p>Louvre in Paris</p>
+<p>282 laws</p>
+<p>“an eye for an eye, a tooth for a tooth”</p>
+<p>presumption of innocence</p>
+<p>If a builder builds a house for someone, and does not construct it properly and the house falls in and kills its owner, then that builder shall be put to death.</p>
+<p>…if it ruins goods, he shall make compensation for them, and shall re-erect the house at his own expense.</p>
+<p>Manufacturer&#x27;s risk tolerance</p>
+<p>Manufacturer&#x27;s risk tolerance</p>
+<p>Derating Example</p>
+<p>What is the maximum current that can be applied through a 3 watt, 220 ohm resistor if we wish to derate the resistor power by a factor of 2?</p>
+<p>Pmax =</p>
+<p>P = I2 R</p>
+<p>Imax =  = 82.6 mA</p>
+<p>&lt;Heading2&gt;</p>
+<p>If 10% tolerance</p>
+<p>900 Ω ≤ R0 ≤ 1100 Ω</p>
+<p>(the highest values of R0) 1.1 • R0 = (the lowest value of R1) 0.9 • R1</p>
+<p>R1 = 1.222 • R0</p>
+<p>R2 = 1.222 • R1 = 1.2222 • R0</p>
+<p>Rn = 1.222n • R0</p>
+<p>Standard Values</p>
+<p>Rn = 1.222n R0</p>
+<p>&lt;Heading2&gt;</p></div></details>
+</section>
+<section class="lab" id="sources">
+<div class="steps-tag">Lecture 4</div>
+<h2>5 · Real sources: constant voltage / constant current</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1 · DC Power &amp; Ohm&#x27;s Law</a></div>
+<div class="msg">An ideal voltage source gives any current; a real one can’t. A bench supply has two settings, a <b>voltage limit</b> and a <b>current limit</b>, and the <b>load decides</b> which one is in charge (CV or CC mode).</div>
+<h3>Step by step</h3><ol class="steps"><li><b>What happens when you ask too much?</b> A real voltage source can catch fire, fail, blow a fuse, shut down, or <b>limit the current</b> (the good choice). A real current source similarly <b>limits the voltage</b>.</li><li><b>CV/CC supply:</b> you set V<sub>set</sub> and I<sub>set</sub>. It tries to hold V<sub>set</sub> (CV mode) unless that would need more than I<sub>set</sub>; then it holds I<sub>set</sub> (CC mode) and lets the voltage drop.</li><li><b>How to decide:</b> assume CV and compute I = V<sub>set</sub>/R. If I ≤ I<sub>set</sub>, it’s CV. Otherwise it’s CC: I = I<sub>set</sub> and V = I<sub>set</sub>·R.</li><li><b>Rule of thumb:</b> a lower resistance draws more current → CC. A higher resistance draws less → CV.</li><li><b>Maximum power</b> from the supply happens when both limits are reached together: R = V<sub>set</sub>/I<sub>set</sub>, P = V<sub>set</sub>·I<sub>set</sub>.</li><li><b>Models get more abstract:</b> reality → quantum electrodynamics → classical electromagnetics (Maxwell) → lumped circuits → digital. Each layer is simpler and less exact; we use the simplest that works.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image171.jpg" alt="Real sources: lines of constant power; the supply’s rectangle is set by its voltage and current limits."><figcaption>Real sources: lines of constant power; the supply’s rectangle is set by its voltage and current limits.</figcaption></figure><figure><img loading="lazy" src="img/image101.jpg" alt="CV and CC regions of the bench supply."><figcaption>CV and CC regions of the bench supply.</figcaption></figure><figure><img loading="lazy" src="img/image189.jpg" alt="Models nest: quantum → electromagnetics → lumped circuit → digital."><figcaption>Models nest: quantum → electromagnetics → lumped circuit → digital.</figcaption></figure><figure><img loading="lazy" src="img/image56.jpg" alt="Maxwell’s equations: the classical electromagnetics layer."><figcaption>Maxwell’s equations: the classical electromagnetics layer.</figcaption></figure></div>
+<div class="ex"><h3>8 V, 2 A supply driving 3 Ω</h3><ol><li>Assume CV: I = 8/3 = 2.667 A</li><li>2.667 A > 2 A limit → not CV</li><li>CC mode: I = 2 A, V = 2 × 3 = 6 V</li><li>6 V < 8 V, consistent</li></ol><div class="res">→ CC mode: 2 A, 6 V</div></div>
+<div class="why"><div class="panel"><h3>Lab 1 connection</h3><p>You set the E36313A to a voltage and a current limit. If your resistor draws too much, the CC light comes on and the voltage drops.</p></div><div class="panel"><h3>Max-power resistor</h3><p>Final-exam favourite: R = V_set / I_set.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="sources"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>Voltage source options:</p>
+<p>Fire</p>
+<p>Failure</p>
+<p>Fuse blows (intended to fail to save other parts)</p>
+<p>Shut down</p>
+<p>Current limit</p>
+<p>Current source options:</p>
+<p>Fire</p>
+<p>Failure</p>
+<p>Fuse blows (intended to fail to save other parts)</p>
+<p>Shut down</p>
+<p>Voltage limit</p>
+<p>CV / CC supply</p>
+<p>Constant voltage / Constant current</p>
+<p>Example: connect a 3 Ω resistor</p>
+<p>Assure constant voltage operation:	- Assume constant current operation:</p>
+<p>V = IR	- V = IR</p>
+<p>8 = I (3)	- V = 2 (3)</p>
+<p>I = 8/3 = 2.667  	- V = 6 V</p>
+<p>(2.667 ≠ 2 for the ideal constant current)	- V = 6 volts (not reach the voltage limit)</p>
+<p>The load determines which mode the supply operates in:</p>
+<p>A lower resistance…</p>
+<p>… increases current and causes a switch to CC operation</p>
+<p>A higher resistance …</p>
+<p>… decreases current and causes a switch to CV operation</p>
+<p>realityQuantum electrodynamics relativityDigital Classical electromagneticsMore accurateLumped circuit More abstract</p>
+<p>reality</p>
+<p>Quantum electrodynamics relativity</p>
+<p>Digital</p>
+<p>Classical electromagnetics</p>
+<p>More accurate</p>
+<p>Lumped circuit</p>
+<p>More abstract</p></div></details>
+</section>
+<section class="lab" id="kvl">
+<div class="steps-tag">Lecture 5</div>
+<h2>6 · Lumped circuits & Kirchhoff’s voltage law</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab2/">Lab 2 · Digital Multimeter</a><a href="https://cad281.github.io/ese123-lab3/">Lab 3 · SPICE &amp; Soldering</a></div>
+<div class="msg"><b>KVL: around any closed loop, the voltage rises equal the voltage drops</b> (they add to zero). It works because in the lumped-circuit model wires are ideal and voltage only depends on position, like height on a bike ride that ends where it started.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Lumped-circuit simplifications:</b> wires are ideal (no voltage across them), the circuit’s layout doesn’t matter, and there is no radiation. Capacitors and inductors put back the time-varying fields we threw away.</li><li><b>Dave’s bicycle law:</b> ride up and down hills and come back home: total climb = total descent. Voltage is the same: going round a loop and returning to the start, Σrises = Σdrops.</li><li><b>How to apply KVL step by step:</b> (1) pick a starting point and a direction; (2) walk the loop; (3) entering a component at − and leaving at + is a <i>rise</i> (+), entering at + and leaving at − is a <i>drop</i> (−); (4) set the sum to 0; (5) solve.</li><li><b>Sources in series</b> add algebraically: a 5 V and a 4 V source stacked + to − give 9 V.</li><li><b>KVL holds for instantaneous voltages.</b> For AC, you can’t simply add rms values (see the signals lecture).</li><li><b>Dave’s pipe law (for KCL next):</b> water into a T-junction equals water out.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image181.jpg" alt="Lumped circuit: KVL and KCL are what’s left of Maxwell’s equations when fields are confined to components."><figcaption>Lumped circuit: KVL and KCL are what’s left of Maxwell’s equations when fields are confined to components.</figcaption></figure><figure><img loading="lazy" src="img/image177.jpg" alt="Dave’s bicycle law: altitude rises and drops around a closed path add to zero."><figcaption>Dave’s bicycle law: altitude rises and drops around a closed path add to zero.</figcaption></figure><figure><img loading="lazy" src="img/image19.jpg" alt="KVL: Σ rises = Σ drops, with a 5 V and a 4 V source."><figcaption>KVL: Σ rises = Σ drops, with a 5 V and a 4 V source.</figcaption></figure><figure><img loading="lazy" src="img/image187.jpg" alt="Voltage sources in series act like one source of their algebraic sum."><figcaption>Voltage sources in series act like one source of their algebraic sum.</figcaption></figure><figure><img loading="lazy" src="img/image144.jpg" alt="KVL example with three sources and a resistor."><figcaption>KVL example with three sources and a resistor.</figcaption></figure><figure><img loading="lazy" src="img/image192.jpg" alt="KVL with one source reversed."><figcaption>KVL with one source reversed.</figcaption></figure><figure><img loading="lazy" src="img/image100.jpg" alt="Dave’s pipe law: what flows in flows out."><figcaption>Dave’s pipe law: what flows in flows out.</figcaption></figure></div>
+<div class="ex"><h3>Two sources in series</h3><ol><li>Start at the bottom, go clockwise</li><li>Rise through 4 V source: +4</li><li>Rise through 5 V source: +5</li><li>Drop through V_out: −V_out</li><li>+4 + 5 − V_out = 0</li></ol><div class="res">→ V_out = 9 V</div></div>
+<div class="ex"><h3>One source flipped</h3><ol><li>Drops: −(−4) − 5 + V_out = 0</li><li>4 − 5 + V_out = 0</li></ol><div class="res">→ V_out = 1 V</div></div>
+<div class="why"><div class="panel"><h3>Sign tip</h3><p>Don’t worry about guessing polarity: label a + and −, solve, and a negative answer means the opposite polarity.</p></div><div class="panel"><h3>Works for any loop</h3><p>Including loops that go through a voltmeter or the outside of a circuit.</p></div></div>
+<details class="raw"><summary>More slide photos from this lecture (1)</summary><div class="figs more" style="margin-top:10px"><figure><img loading="lazy" src="img/image129.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure></div></details>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="kvl"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>00KVLKCL</h4>
+<p>0</p>
+<p>0</p>
+<p>KVL</p>
+<p>KCL</p>
+<p>KVL and KCL</p>
+<p>These simplifications</p>
+<p>Allow easy closed-form solutions to hard problems</p>
+<p>Make wires ideal</p>
+<p>Make the circuit independent of its physical arrangement</p>
+<p>Allow us to abstract the circuit design without considering construction</p>
+<p>We can restore time varying electric fields using capacitors</p>
+<p>We can restore time varying magnetic fields using inductors</p>
+<p>Excludes radio / interference</p>
+<p>Same as zero-size circuit</p>
+<p>Dave’s Bicycle Law</p>
+<p>&lt;Heading2&gt;</p>
+<h4>Kirchoff’s Voltage Law</h4>
+<p>So longs as the path is closed:</p>
+<p>∑ voltage rises = ∑ voltage drops</p>
+<p>∑ voltage rises = 0	considering the potentials algebraically so that a rise is</p>
+<p>∑ voltage drops = 0	negative drop and vice versa</p>
+<p>*Applies for instantaneous voltage only</p>
+<p>RISES:</p>
+<p>Starting from the bottom and going clockwise:</p>
+<p>First enter from the negative and exit from the positive so it’s +4</p>
+<p>+4 + 5 - Vout</p>
+<p>Vout = 9 V</p>
+<p>Starting at the top and going counterclockwise:</p>
+<p>+ Vout - 5 - 4 = 0</p>
+<p>Vout = 9 V</p>
+<p>&lt;Heading2&gt;</p>
+<p>DROPS:	DROPS:</p>
+<p>-(-4) - 5 + Vout = 0	-(-3) - 4 + 2 + Vres = 0</p>
+<p>4 - 5 + Vout = 0	3 - 2 + Vres = 0</p>
+<p>Vout = 1 V 	Vres =  -1 volt</p>
+<p>Vres = 1 R</p>
+<p>Dave’s pipe law</p></div></details>
+</section>
+<section class="lab" id="kcl">
+<div class="steps-tag">Lecture 6 · 9/16</div>
+<h2>7 · KCL, series & parallel, voltage divider</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab2/">Lab 2 · Digital Multimeter</a><a href="https://cad281.github.io/ese123-lab3/">Lab 3 · SPICE &amp; Soldering</a></div>
+<div class="msg"><b>KCL: the currents into any node add to zero</b> (what flows in flows out). With KVL and KCL you can derive the two most useful shortcuts: <b>series resistors add</b> and the <b>voltage divider</b>.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>A node</b> is everything connected by ideal wire. Write Σ(currents in) = 0, counting currents leaving as negative.</li><li><b>Series:</b> the same current goes through each part. R<sub>eq</sub> = R₁ + R₂ + …</li><li><b>Parallel:</b> the same voltage is across each part. Conductances add: G<sub>eq</sub> = G₁ + G₂ + …, so 1/R<sub>eq</sub> = 1/R₁ + 1/R₂ + … For two: R₁R₂/(R₁+R₂).</li><li><b>Voltage divider (derived):</b> KVL: V<sub>in</sub> − IR₁ − IR₂ = 0 → I = V<sub>in</sub>/(R₁+R₂). Then V<sub>out</sub> = I·R₂ = <b>V<sub>in</sub>·R₂/(R₁+R₂)</b>.</li><li><b>Current divider:</b> in parallel, the current splits so that the smaller resistor gets more current: I<sub>in</sub> = V(1/R₁ + 1/R₂).</li><li><b>“Equivalent but not the same”:</b> two series resistors can be replaced by one for calculating current, but the voltage in the middle disappears.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image30.jpg" alt="KCL: the sum of currents into the top node is zero (2 A and 3 A sources)."><figcaption>KCL: the sum of currents into the top node is zero (2 A and 3 A sources).</figcaption></figure><figure><img loading="lazy" src="img/image11.jpg" alt="Series (same current) and parallel (same voltage) connections."><figcaption>Series (same current) and parallel (same voltage) connections.</figcaption></figure><figure><img loading="lazy" src="img/image168.jpg" alt="Resistors in series: KVL derivation of R_eq = R₁ + R₂."><figcaption>Resistors in series: KVL derivation of R_eq = R₁ + R₂.</figcaption></figure><figure><img loading="lazy" src="img/image132.jpg" alt="Resistors in parallel: 1/R_eq = 1/R₁ + 1/R₂ + 1/R₃."><figcaption>Resistors in parallel: 1/R_eq = 1/R₁ + 1/R₂ + 1/R₃.</figcaption></figure><figure><img loading="lazy" src="img/image29.jpg" alt="The voltage divider."><figcaption>The voltage divider.</figcaption></figure><figure><img loading="lazy" src="img/image49.jpg" alt="Parallel resistors with a current source: KCL gives I_in = V(1/R₁ + 1/R₂)."><figcaption>Parallel resistors with a current source: KCL gives I_in = V(1/R₁ + 1/R₂).</figcaption></figure></div>
+<div class="ex"><h3>Voltage divider</h3><ol><li>V_in = 6.6 V, R₁ = 29.6 kΩ (top), R₂ = 15.8 kΩ (bottom)</li><li>V_out = 6.6 × 15.8 / (29.6 + 15.8)</li><li>= 6.6 × 0.348</li></ol><div class="res">→ V_out = 2.297 V</div></div>
+<div class="ex"><h3>KCL at a node</h3><ol><li>3 A in, I out, −2 A in</li><li>−2 + 3 − I = 0</li></ol><div class="res">→ I = 1 A</div></div>
+<div class="why"><div class="panel"><h3>Parallel shortcut</h3><p>Two equal resistors in parallel = half. 10 k ‖ 10 k = 5 k.</p></div><div class="panel"><h3>Divider sanity check</h3><p>V_out is always between 0 and V_in, and closer to the side with the bigger resistor.</p></div></div>
+<details class="raw"><summary>More slide photos from this lecture (2)</summary><div class="figs more" style="margin-top:10px"><figure><img loading="lazy" src="img/image68.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure><figure><img loading="lazy" src="img/image128.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure></div></details>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="kcl"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Kirchoff’s Current Law (9/16)</h4>
+<p>This law states that the sum of the currents into any node must equal zero. A node is the set of locations that are connected to the same ideal wire</p>
+<p>∑ in to top = 0</p>
+<p>∑ +3 - I = 0	3A → -3A</p>
+<p>I = 5 A	-2 + (-3) + I = 0</p>
+<p>-2 + 3 + I = 0	I = -5 A</p>
+<p>I = 1 A</p>
+<p>Series and parallel connections</p>
+<p>Components are connected in series if the current that passes through one component also passes through the other components:</p>
+<p>Components are connected in parallel if the voltage across one component also appears across the other components:</p>
+<p>Two (or more) resistors in series are equivalent to a single resistor with value equal to the sum of the resistances.</p>
+<p>KVL: VIN - V1 - V2 = 0</p>
+<p>VIN - I R1 - I R2 = 0</p>
+<p>VIN - I (R1 + R2) = 0</p>
+<p>VIN = I (R1 + R2) = 0</p>
+<p>I =</p>
+<p>VOUT = I R2</p>
+<p>VOUT = VIN</p>
+<p>KCL: IIN - I1 - I2 = 0</p>
+<p>I = V / R</p>
+<p>IIN - VOUT  / R1 - VOUT / R2 = 0</p>
+<p>IIN = VOUT / R1 + VOUT / R2</p>
+<p>IIN = VOUT (1/ R1 + 1 / R2)</p>
+<p>G = 1 / R</p>
+<p>REQ =</p>
+<p>GEQ = G1 + G2 + G3</p></div></details>
+</section>
+<section class="lab" id="meters">
+<div class="steps-tag">Lecture 6–7</div>
+<h2>8 · Voltmeters, ammeters, ohmmeters & the DMM</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab2/">Lab 2 · Digital Multimeter</a></div>
+<div class="msg">An ideal meter measures without disturbing the circuit: it uses <b>zero power</b>. That one rule tells you everything: a <b>voltmeter</b> must draw no current (infinite input resistance, connect in <b>parallel</b>), and an <b>ammeter</b> must drop no voltage (zero resistance, connect in <b>series</b>).</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Ideal voltmeter:</b> P = V·I = 0 with V ≠ 0 → I = 0 → R<sub>in</sub> = ∞. Real DMMs (like the 34461A) have R<sub>in</sub> ≈ 10 MΩ.</li><li><b>Loading:</b> that 10 MΩ sits in parallel with whatever you measure. With kΩ resistors it doesn’t matter; with MΩ resistors it changes the reading a lot (a favourite exam trick).</li><li><b>Ranges:</b> a meter measures 1000 V by dividing it down. For a 10 V full scale and 10 MΩ total: R₂ = 10 MΩ × 10/1000 = 100 kΩ and R₁ = 9.9 MΩ.</li><li><b>Ideal ammeter:</b> P = 0 with I ≠ 0 → V = 0 → R<sub>in</sub> = 0. Real ammeters have a small resistance (below 1 Ω up to ~100 Ω on low ranges).</li><li><b>Wrong connection = fire!</b> A voltmeter replaces <i>air</i> (put it across). An ammeter replaces a <i>wire</i> (break the circuit and put it in). An ammeter across a source is a short circuit: likely meter <i>and</i> circuit damage.</li><li><b>Ohmmeter:</b> pushes a known current and measures the voltage: R = V/I. <b>Power off</b> the circuit first. Its test leads add 2R<sub>L</sub>, so small resistances read too high → use the <b>4-wire</b> method (separate current and sense leads).</li><li><b>DMM = Digital Multi-Meter:</b> always V, I, R; usually continuity and diode test; sometimes temperature, frequency, capacitance. It does <i>not</i> measure energy or fields. A 6½-digit DMM is accurate to about ±0.0035%.</li><li><b>Non-contact tools:</b> voltage pens sense the electric field (they rely on you being grounded and depend on geometry); clamp meters sense the magnetic field around a wire to infer current.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image107.jpg" alt="Ideal and real voltmeter: R_in in parallel with what you measure."><figcaption>Ideal and real voltmeter: R_in in parallel with what you measure.</figcaption></figure><figure><img loading="lazy" src="img/image126.jpg" alt="Voltmeter ranges: a divider scales 1000 V down."><figcaption>Voltmeter ranges: a divider scales 1000 V down.</figcaption></figure><figure><img loading="lazy" src="img/image59.jpg" alt="Ideal and real ammeter: P = IV with V = 0."><figcaption>Ideal and real ammeter: P = IV with V = 0.</figcaption></figure><figure><img loading="lazy" src="img/image95.jpg" alt="Ammeters have very low input resistance, typically &lt; 1 Ω to ~100 Ω."><figcaption>Ammeters have very low input resistance, typically < 1 Ω to ~100 Ω.</figcaption></figure><figure><img loading="lazy" src="img/image165.jpg" alt="Ohmmeter with lead resistance R_L: reads R + 2R_L."><figcaption>Ohmmeter with lead resistance R_L: reads R + 2R_L.</figcaption></figure><figure><img loading="lazy" src="img/image76.jpg" alt="Ohmmeter: power off!"><figcaption>Ohmmeter: power off!</figcaption></figure><figure><img loading="lazy" src="img/image191.jpg" alt="DMM block diagram, and the trade-off between speed and resolution."><figcaption>DMM block diagram, and the trade-off between speed and resolution.</figcaption></figure><figure><img loading="lazy" src="img/image184.jpg" alt="Voltage pen (electric field) and clamp meter (magnetic field)."><figcaption>Voltage pen (electric field) and clamp meter (magnetic field).</figcaption></figure><figure><img loading="lazy" src="img/image134.jpg" alt="Non-contact tester: senses electric field, relies on grounding through the user."><figcaption>Non-contact tester: senses electric field, relies on grounding through the user.</figcaption></figure></div>
+<div class="ex"><h3>DMM loading on a MΩ divider</h3><ol><li>V = 2.6 V, R₁ = 20.5 MΩ, R₂ = 10.4 MΩ</li><li>Without meter: 2.6 × 10.4/30.9 = 0.875 V</li><li>DMM 10 MΩ ‖ R₂ = 10.4×10/20.4 = 5.098 MΩ</li><li>With meter: 2.6 × 5.098/(20.5 + 5.098)</li></ol><div class="res">→ Reads 0.518 V, not 0.875 V</div></div>
+<div class="why"><div class="panel"><h3>Voltmeter vs ammeter</h3><p>Voltmeter: parallel, high R, replaces air. Ammeter: series, low R, replaces a wire.</p></div><div class="panel"><h3>4-wire Ω</h3><p>Two leads carry current, two leads sense voltage right at the part, so lead resistance doesn’t count. Use it for small R like the 3.3 Ω load in Lab 11.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="meters"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>Ideal Voltage Measurements</p>
+<p>Do not disturb!!</p>
+<p>P = IV</p>
+<p>For zero power:</p>
+<p>V = 0 or I = 0</p>
+<p>Ideal &amp; Real Voltmeter</p>
+<p>P = IV</p>
+<p>Given P = 0  V ≠ 0</p>
+<p>So I = 0</p>
+<p>V = I Rin</p>
+<p>Rin = V / 0 → ∞ Ω</p>
+<p>Voltmeters have very high input impedances, typically 10 MΩ</p>
+<p>Ranges</p>
+<p>VOUT = VIN</p>
+<p>Example:</p>
+<p>VOUT = 10 V</p>
+<p>VIN = 1000 V</p>
+<p>R1 + R2 = 10 MΩ</p>
+<p>Find R1 and R2</p>
+<p>10 = 1000</p>
+<p>R2 = 100 kΩ</p>
+<p>R1 = 10 MΩ - 100kΩ</p>
+<p>R1 = 9.9 MΩ</p>
+<p>Ideal and Real Ammeter</p>
+<p>P = IV</p>
+<p>Given P = 0 I ≠ 0</p>
+<p>V = 0</p>
+<p>V = I R in</p>
+<p>Rin = 0 / I → 0 Ω</p>
+<p>Ammeters have very low input resistances, typically &lt;1 Ω ~100 Ω</p>
+<h4>Connection</h4>
+<p>Voltmeter and ammeter are similar, but:</p>
+<p>voltmeter</p>
+<p>ammeter</p>
+<p>displays</p>
+<p>volts</p>
+<p>amps</p>
+<p>input impedance</p>
+<p>high</p>
+<p>low</p>
+<p>use</p>
+<p>Place in parallel with what you want to measure</p>
+<p>Place in series with what you want to measure</p>
+<p>replaces</p>
+<p>air</p>
+<p>wire</p>
+<p>if you get it wrong</p>
+<p>fire!</p>
+<p>fire!</p>
+<p>really, what if you get it wrong</p>
+<p>Possible circuit damage</p>
+<p>Likely instrument damage and circuit damage</p>
+<h4>Ohmmeter</h4>
+<p>VT = I • R</p>
+<p>R =</p>
+<p>Power off!</p>
+<p>V - VL - VT - VL = 0</p>
+<p>V - RL I - R I - RL I = 0</p>
+<p>V - I (2RL + R) = 0</p>
+<p>V = I (2RL + R)</p>
+<p>V / I = (2RL + R)	Reads too high when RL is</p>
+<h4>DMM</h4>
+<p>Digital</p>
+<p>displays numeric result</p>
+<p>Multi</p>
+<p>Always: voltage, current, resistance</p>
+<p>Usually: continuity, diode test</p>
+<p>Sometimes: temperature, frequency, capacitance</p>
+<p>*Does not measure energy, electric field, or magnetic field</p>
+<p>Meter</p>
+<p>measure stuff</p>
+<p>Analog Meter</p>
+<p>6.5 digit DMM ± 00035%</p>
+<h4>Electric field / magnetic field tools</h4>
+<p>Sense electric field to sense voltage</p>
+<p>Senses magnetic field to infer current</p>
+<p>Relies on grounding through the user</p>
+<p>Senses electric field to approximate voltage</p>
+<p>Somewhat dependent on geometry</p></div></details>
+</section>
+<section class="lab" id="circuits">
+<div class="steps-tag">Lecture 8 · 9/18</div>
+<h2>9 · Circuit practice & SPICE simulation</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab3/">Lab 3 · SPICE &amp; Soldering</a></div>
+<div class="msg">Most circuits in this class reduce to <b>one loop</b> once you combine series and parallel parts. Do it by hand first, then check with <b>SPICE</b> (LTspice), the circuit simulator used in Lab 3.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Step 1: combine</b> parallel groups (product over sum) and series chains (add) until one loop is left.</li><li><b>Step 2: KVL</b> around the loop: total source voltage = I × total R → find I.</li><li><b>Step 3: go back out:</b> V across any part = I × its (combined) R. Watch polarity: if the current enters the − end, the voltage is negative.</li><li><b>SPICE</b> = Simulation Program with Integrated Circuit Emphasis. Workflow: draw the schematic (GUI) → netlist → solver with a model library → plot.</li><li><b>Analyses:</b> <b>.op</b> (bias point: every node voltage and branch current), <b>.dc</b> (sweep a source: x-axis = input voltage/current), <b>.ac</b> (sweep frequency: x-axis = frequency), <b>.tran</b> (x-axis = time).</li><li><b>SPICE gotchas:</b> it is case-insensitive, so <code>1M</code> is 1 milli! Write <code>1Meg</code> for mega.</li><li><b>Not series or parallel?</b> (a bridge) → use nodal or mesh analysis, or simulate.</li><li><b>Making connections:</b> twist-and-pray, wire nuts, bolting, crimping, clamps… and soldering (Lab 3) for a permanent, low-resistance joint.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image34.jpg" alt="Circuit #1: 5 V and 4 V sources, 3.9 kΩ, 1512 Ω, 810 Ω, 1.8 kΩ."><figcaption>Circuit #1: 5 V and 4 V sources, 3.9 kΩ, 1512 Ω, 810 Ω, 1.8 kΩ.</figcaption></figure><figure><img loading="lazy" src="img/image114.jpg" alt="…reduces to 9 V across 8022 Ω."><figcaption>…reduces to 9 V across 8022 Ω.</figcaption></figure><figure><img loading="lazy" src="img/image188.jpg" alt="Circuit #2: the 1512 Ω is really 5.6 kΩ ‖ 2.1 kΩ."><figcaption>Circuit #2: the 1512 Ω is really 5.6 kΩ ‖ 2.1 kΩ.</figcaption></figure><figure><img loading="lazy" src="img/image64.jpg" alt="Circuit #3: 8 V and 6 V sources with a 12 kΩ, 1753 Ω and more."><figcaption>Circuit #3: 8 V and 6 V sources with a 12 kΩ, 1753 Ω and more.</figcaption></figure><figure><img loading="lazy" src="img/image53.jpg" alt="…reduces to 14 V across 41 853 Ω: I = 334 µA."><figcaption>…reduces to 14 V across 41 853 Ω: I = 334 µA.</figcaption></figure><figure><img loading="lazy" src="img/image45.jpg" alt="Circuit #4: (10 k + 15 k) ‖ 22 k = 11 702 Ω."><figcaption>Circuit #4: (10 k + 15 k) ‖ 22 k = 11 702 Ω.</figcaption></figure><figure><img loading="lazy" src="img/image164.jpg" alt="…in series with 5.1 k, 3 k, 1 k: 20 802 Ω."><figcaption>…in series with 5.1 k, 3 k, 1 k: 20 802 Ω.</figcaption></figure><figure><img loading="lazy" src="img/image8.jpg" alt="V_out = 240 µA × 5.1 kΩ = 1.226 V."><figcaption>V_out = 240 µA × 5.1 kΩ = 1.226 V.</figcaption></figure><figure><img loading="lazy" src="img/image5.jpg" alt="SPICE workflow: GUI → netlist → solver + model library → display."><figcaption>SPICE workflow: GUI → netlist → solver + model library → display.</figcaption></figure><figure><img loading="lazy" src="img/image84.jpg" alt="Bias-point (.op) result: every node voltage."><figcaption>Bias-point (.op) result: every node voltage.</figcaption></figure><figure><img loading="lazy" src="img/image158.jpg" alt="Transient analysis: output versus time."><figcaption>Transient analysis: output versus time.</figcaption></figure><figure><img loading="lazy" src="img/image47.jpg" alt="A bridge: not series or parallel, so use nodal/mesh analysis."><figcaption>A bridge: not series or parallel, so use nodal/mesh analysis.</figcaption></figure></div>
+<div class="ex"><h3>Circuit #1</h3><ol><li>Sources add: 5 V + 4 V = 9 V</li><li>R_total = 3900 + 1512 + 810 + 1800 = 8022 Ω</li><li>I = 9 / 8022 = 1.122 mA</li><li>V_out = I × 1512 Ω</li></ol><div class="res">→ V_out = 1.696 V</div></div>
+<div class="ex"><h3>Circuit #4</h3><ol><li>(10 k + 15 k) ‖ 22 k = 25×22/47 = 11 702 Ω</li><li>R_total = 11 702 + 5100 + 3000 + 1000 = 20 802 Ω</li><li>I = 5 V / 20 802 Ω = 240 µA</li><li>V_out = 240 µA × 5100 Ω = 1.226 V; V_C = 240 µA × 11 702 Ω = 2.813 V</li></ol><div class="res">→ V_out = 1.226 V</div></div>
+<div class="why"><div class="panel"><h3>Note on the class notes</h3><p>One line reads I_C = 204 µA; it should be 5/20 802 = 240 µA (the later lines use 0.000240).</p></div><div class="panel"><h3>SPICE axis question</h3><p>Exam match-up: .tran → time, .ac → frequency, .dc → source value, .op → no axis (a single solution).</p></div></div>
+<details class="raw"><summary>More slide photos from this lecture (5)</summary><div class="figs more" style="margin-top:10px"><figure><img loading="lazy" src="img/image28.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure><figure><img loading="lazy" src="img/image51.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure><figure><img loading="lazy" src="img/image178.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure><figure><img loading="lazy" src="img/image18.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure><figure><img loading="lazy" src="img/image159.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure></div></details>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="circuits"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Circuit (9/18)</h4>
+<p>=	    =</p>
+<p>V = IR	V = IR</p>
+<p>9 V= I (8022Ω)	VOUT = I (1512 Ω)</p>
+<p>I = 1.122 mA	VOUT = 1.696 V</p>
+<p>REQ =</p>
+<p>REQ = 1753 Ω</p>
+<p>V = IR</p>
+<p>14 V = I (41853Ω)</p>
+<p>I = 334 µA</p>
+<p>Ic = 334 µA</p>
+<p>I = -334 µA</p>
+<p>VC = IR</p>
+<p>VC = -334 • 10-6 A (12000 Ω)</p>
+<p>VC = -4.014 V</p>
+<p>VOUT = -VC = 4.014 V</p>
+<p>REQ = 10 kΩ + 15 kΩ REQ =</p>
+<p>REQ = 25 kΩ		REQ = 11702 Ω</p>
+<p>V = IC R</p>
+<p>5 V = IC  (20802 Ω)</p>
+<p>IC = 204 µA  			==</p>
+<p>VOUT = IC R</p>
+<p>VOUT  = 0.000240 • 5100Ω</p>
+<p>VOUT  = 1.226 V</p>
+<p>VC  = IC R</p>
+<p>VC = (0.00024 A) (11702 Ω)</p>
+<p>VC  = 2.8127 V</p>
+<p>V = I (R1 + R2)</p>
+<p>CAD</p>
+<p>SPICE</p>
+<p>Simulation</p>
+<p>Program</p>
+<p>Integrated</p>
+<p>Circuit</p>
+<p>Emphasis</p>
+<p>Spice Work Flow</p>
+<p>LTspice (Linear Technology)</p>
+<h4>Spice Analyses</h4>
+<p>Bias Point (OP): Calculates the voltage of every node in the circuit, the current, the current in every branch, and the power of every source.</p>
+<p>DC Sweep (DC): Performs an OP analysis for many different input voltages (or currents).</p>
+<p>Results: A plot of output voltage (or current) versus input voltage (or current).</p>
+<p>AC Sweep (AC): Performs an OP analysis to obtain transfer functions so that the output can be predicted for as a function of frequency</p>
+<p>Results: A plot of output voltage (or current) versus frequency.</p>
+<p>Transient (TRAN): Repeatedly performs an OP analysis at different times</p>
+<p>Results: A plot of output voltage (or current) versus time.</p>
+<p>Not in parallel or in series</p>
+<p>Other techniques:</p>
+<p>Nodal analysis</p>
+<p>Mesh analysis</p>
+<p>Cut-set matrix</p>
+<p>Pspice Demo</p>
+<p>Case insensitive</p>
+<p>Assume 1 mV = 1MV</p>
+<p>Electrical connections</p>
+<p>Twist and pray</p>
+<p>Wire Nuts</p>
+<p>Damping</p>
+<p>Bolting</p>
+<p>Gluing</p>
+<p>Conductive rubber blocks and clamp</p>
+<p>Crimping</p></div></details>
+</section>
+<section class="lab" id="signals">
+<div class="steps-tag">Lecture 9</div>
+<h2>10 · Signals: DC, periodic waves & RMS</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab4/">Lab 4 · Function Generator &amp; Scope</a><a href="https://cad281.github.io/ese123-lab5/">Lab 5 · Capacitors &amp; Scope</a></div>
+<div class="msg">Signals carry power or information. To compare a wave with DC you use its <b>RMS value</b>: the DC voltage that would heat a resistor the same amount. Sine: V<sub>rms</sub> = V<sub>p</sub>/√2. Rectangle from 0: V<sub>rms</sub> = √D·V<sub>p</sub>.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Three kinds of signal:</b> DC (power, biasing), periodic (power, timing, test), complex (data, audio, video: carries information).</li><li><b>DC</b> originally meant current in one direction; today it means a voltage that doesn’t change significantly over the time you care about. A battery is DC even though it slowly runs down.</li><li><b>Period and frequency:</b> T = time for one cycle; f = 1/T (Hz).</li><li><b>Peak and peak-to-peak:</b> V<sub>p</sub> is measured from zero, V<sub>pp</sub> from bottom to top. If the wave is centred on 0, V<sub>pp</sub> = 2V<sub>p</sub>; otherwise not.</li><li><b>Wave shapes:</b> triangle (continuous, piecewise linear), ramp/sawtooth (discontinuous, used in scanning), rectangle (clocks and digital). Square wave = rectangle with T<sub>H</sub> = T<sub>L</sub>. <b>Duty cycle</b> D = T<sub>H</sub>/T.</li><li><b>RMS from power:</b> P = V²/R, so average power over a cycle gives V<sub>rms</sub> = √(average of V²). Rectangle with low = 0: √D·V<sub>p</sub>. General rectangle: √(D·V<sub>H</sub>² + (1−D)·V<sub>L</sub>²). DC: V<sub>rms</sub> = V. Sine: V<sub>p</sub>/√2.</li><li><b>Sine waves:</b> y(t) = A·sin(ωt + φ), A = V<sub>peak</sub>, φ = phase (rad or °), <b>ω = 2πf</b> rad/s (one cycle = 2π rad). Sines come from rotating machines, solve differential equations easily, and can build any other wave.</li><li><b>War of the currents:</b> DC power needs a power plant every few blocks; AC with transformers can step voltage up for long lines, which is why the grid is AC (120 V rms, 60 Hz in North America).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image137.jpg" alt="Signals: DC (power, biasing), periodic (power, timing, test), complex (information)."><figcaption>Signals: DC (power, biasing), periodic (power, timing, test), complex (information).</figcaption></figure><figure><img loading="lazy" src="img/image110.jpg" alt="Original meaning of DC: current flows in one direction."><figcaption>Original meaning of DC: current flows in one direction.</figcaption></figure><figure><img loading="lazy" src="img/image66.jpg" alt="Triangle wave: continuous, piecewise linear."><figcaption>Triangle wave: continuous, piecewise linear.</figcaption></figure><figure><img loading="lazy" src="img/image54.jpg" alt="V_p vs V_pp."><figcaption>V_p vs V_pp.</figcaption></figure><figure><img loading="lazy" src="img/image111.jpg" alt="Ramp wave: discontinuous."><figcaption>Ramp wave: discontinuous.</figcaption></figure><figure><img loading="lazy" src="img/image119.jpg" alt="Rectangular wave: T_H, T_L and period T."><figcaption>Rectangular wave: T_H, T_L and period T.</figcaption></figure><figure><img loading="lazy" src="img/image99.jpg" alt="Amplitude of a rectangular wave."><figcaption>Amplitude of a rectangular wave.</figcaption></figure><figure><img loading="lazy" src="img/image162.jpg" alt="RMS: average heating power in a resistor."><figcaption>RMS: average heating power in a resistor.</figcaption></figure><figure><img loading="lazy" src="img/image104.jpg" alt="Power in a resistor for a rectangular voltage."><figcaption>Power in a resistor for a rectangular voltage.</figcaption></figure><figure><img loading="lazy" src="img/image186.jpg" alt="W_cycle = V_p²/R · T_H, so P_avg = D·V_p²/R."><figcaption>W_cycle = V_p²/R · T_H, so P_avg = D·V_p²/R.</figcaption></figure><figure><img loading="lazy" src="img/image153.jpg" alt="RMS of a wave with two non-zero levels."><figcaption>RMS of a wave with two non-zero levels.</figcaption></figure><figure><img loading="lazy" src="img/image48.jpg" alt="RMS of a rectangle (general case)."><figcaption>RMS of a rectangle (general case).</figcaption></figure><figure><img loading="lazy" src="img/image61.jpg" alt="Special case: a stepped wave."><figcaption>Special case: a stepped wave.</figcaption></figure><figure><img loading="lazy" src="img/image154.jpg" alt="Sine: y(t) = A·sin(ωt + φ)."><figcaption>Sine: y(t) = A·sin(ωt + φ).</figcaption></figure><figure><img loading="lazy" src="img/image38.jpg" alt="Power of a sine in a resistor."><figcaption>Power of a sine in a resistor.</figcaption></figure><figure><img loading="lazy" src="img/image67.jpg" alt="Sine RMS: V_rms = V_p/√2 for sines centred on zero."><figcaption>Sine RMS: V_rms = V_p/√2 for sines centred on zero.</figcaption></figure><figure><img loading="lazy" src="img/image22.jpg" alt="War of the currents: wire size for DC distribution."><figcaption>War of the currents: wire size for DC distribution.</figcaption></figure><figure><img loading="lazy" src="img/image9.jpg" alt="AC with transformers vs DC with converters."><figcaption>AC with transformers vs DC with converters.</figcaption></figure><figure><img loading="lazy" src="img/image166.jpg" alt="DC distribution: 1882–84 lamp loads."><figcaption>DC distribution: 1882–84 lamp loads.</figcaption></figure><figure><img loading="lazy" src="img/image87.jpg" alt="DC voltage source with a changing current?"><figcaption>DC voltage source with a changing current?</figcaption></figure></div>
+<div class="ex"><h3>Wall outlet</h3><ol><li>120 V rms, 60 Hz sine</li><li>V_p = √2 × 120 = 169.7 V → lowest value −169.7 V</li><li>ω = 2π × 60</li></ol><div class="res">→ ω = 377 rad/s</div></div>
+<div class="ex"><h3>Rectangle: 0 to 5 V, D = 25%</h3><ol><li>V_rms = √D × V_p</li><li>= √0.25 × 5</li></ol><div class="res">→ 2.5 V rms</div></div>
+<div class="why"><div class="panel"><h3>RMS table</h3><p>DC: V · Rectangle from 0: √D·V_p · Rectangle general: √(D·V_H² + (1−D)·V_L²) · Sine: V_p/√2</p></div><div class="panel"><h3>Don’t add RMS</h3><p>KVL works for instantaneous values. Two series sines of different frequency/phase don’t add their rms values.</p></div></div>
+<details class="raw"><summary>More slide photos from this lecture (1)</summary><div class="figs more" style="margin-top:10px"><figure><img loading="lazy" src="img/image20.jpg" alt="Slide photo from class"><figcaption>Slide photo from class</figcaption></figure></div></details>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="signals"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Signals</h4>
+<p>dc	periodic	complex</p>
+<p>- Power 	- Power	- data</p>
+<p>- Biasing	- Timing	- video</p>
+<p>-Test	- audio</p>
+<p>Gives information</p>
+<h4>Direct Current</h4>
+<p>Original meaning: current travels in one direction</p>
+<p>New meaning: DC voltage (or DC current) is time invariant</p>
+<p>What about the past and future?</p>
+<p>Are batteries DC?</p>
+<p>Yes, even though batteries voltage change soon, constant for certain period</p>
+<p>Can a DC voltage source have alternating current?</p>
+<p>Incorrect by original definition, but now yes since it deviated from original meaning</p>
+<p>Possible definition: DC voltage (current) sources have a voltage(current) that does not change significantly over some time interval of interest</p>
+<h4>Periodic Signals: Triangle Wave</h4>
+<p>Continuous</p>
+<p>Piecewise linear</p>
+<p>Analog to digital conversions</p>
+<p>Digital amplifiers</p>
+<p>Period (T): time interval for complete cycle</p>
+<p>Frequency (f): number of cycles per second</p>
+<p>f = 1 / T</p>
+<p>Voltage Definitions</p>
+<p>VPP is the peak to peak voltage</p>
+<p>VP is the peak voltage</p>
+<p>If wave is centered around zero, then VPP  = 2VP</p>
+<p>If wave is not centered around zero, then VPP  ≠ 2VP</p>
+<h4>Ramp Wave</h4>
+<p>Discontinuous</p>
+<p>Piecewise linear</p>
+<p>Analog to digital conversions</p>
+<p>Digital amplifiers</p>
+<p>Mechanical scanners</p>
+<p>Sometimes will connect the line even if it is discontinuous.</p>
+<h4>Rectangular Wave</h4>
+<p>Discontinuous</p>
+<p>Used for timing (i.e. clock)</p>
+<p>Often used in digital circuits</p>
+<p>Square wave: Special case when TL  = TH</p>
+<p>Duty cycle: Fraction of time when wave is high D = (TH ) / T</p>
+<p>Amplitude</p>
+<p>But not always the same; does not equal when the zero point is not ground</p>
+<h4>RMS Amplitude</h4>
+<p>P average = Wcycle / T =</p>
+<p>VRMS = √D • VP</p>
+<p>For a rectangular wave with lower voltage = 0</p>
+<h4>Special Case</h4>
+<h4>Sine Wave</h4>
+<p>Rotating machinery (motors and generator)</p>
+<p>Easy solutions for differential equations</p>
+<p>Can be used to synthesize almost any other wave</p>
+<p>Test</p>
+<p>y(t) = Asin(ωt + ∂)</p>
+<p>‘A’ typically has units of omega</p>
+<p>A =  Vpeak</p>
+<p>‘∂’ typical has units of radians or degrees</p>
+<p>‘ω’ has units of radians per second</p>
+<p>Angular Frequency</p>
+<p>f = 1 / T</p>
+<p>Frequency (Hz)</p>
+<p>(cycles per second)</p>
+<p>1 cycle contains 2π radians</p>
+<p>ω = 2πf</p>
+<p>Angular Frequency (radians per second)</p>
+<p>VW ≤ 5 V</p>
+<p>VW = 1 R</p>
+<p>1 R ≤ 5 V</p>
+<p>R ≤ 0.000625 Ω</p>
+<h4>RMS Voltages Summary</h4>
+<p>wave</p>
+<p>Rms voltage</p>
+<p>dc</p>
+<p>VRMS = VP</p>
+<p>Rectangle with VL = 0</p>
+<p>VRMS = √D • VP</p>
+<p>Rectangle (general case)</p>
+<p>VRMS  =</p>
+<p>sine</p>
+<p>VRMS  =</p>
+<p>War of Currents</p>
+<p>Because covering the whole area with wires or building multiple power plants every couple of blocks is too much trouble, this became a solution:</p></div></details>
+</section>
+<section class="lab" id="scope">
+<div class="steps-tag">Lecture 10</div>
+<h2>11 · Oscilloscope, probe grounding, triggering & the function generator</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab4/">Lab 4 · Function Generator &amp; Scope</a><a href="https://cad281.github.io/ese123-lab5/">Lab 5 · Capacitors &amp; Scope</a></div>
+<div class="msg">The oscilloscope is a voltmeter that draws a graph of V against time. Its <b>ground clip is connected to earth</b>, so it must go on circuit ground. <b>Triggering</b> makes a repeating wave stand still. The function generator assumes a <b>50 Ω load</b>, so into a high-impedance circuit it gives <b>twice</b> the voltage you set.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Block diagram:</b> range (attenuator/amplifier) → analog-to-digital converter → memory → display / computer interface, one chain per channel.</li><li><b>Probe grounding:</b> every probe’s ground clip is tied to earth through the scope’s power cord. Clip it to the circuit’s ground. Clipping it to some other node shorts that node to ground through the scope: too much current, and the probe lead can melt.</li><li><b>Display:</b> vertical = volts/div, horizontal = time/div. Count divisions × scale.</li><li><b>Triggering:</b> the scope captures many sweeps. Each sweep starts when the signal crosses the <b>trigger level</b> on the chosen slope, so the same point of the wave always lands at the same place and the trace looks stable.</li><li><b>Function generator model:</b> a source V<sub>s</sub> in series with 50 Ω. It sets V<sub>s</sub> to <b>twice</b> the voltage you dial, assuming a 50 Ω load so half drops inside.</li><li><b>Into a big load</b> (e.g. 1 kΩ or more), almost no voltage drops inside, so you see nearly 2× the set amplitude.</li><li><b>DMM block diagram:</b> range → ADC → display/memory. More resolution = slower readings.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image156.jpg" alt="Oscilloscope block diagram: range → ADC → memory → display."><figcaption>Oscilloscope block diagram: range → ADC → memory → display.</figcaption></figure><figure><img loading="lazy" src="img/image146.jpg" alt="Probe grounding: clip ground to the bottom (ground) node only."><figcaption>Probe grounding: clip ground to the bottom (ground) node only.</figcaption></figure><figure><img loading="lazy" src="img/image161.jpg" alt="Scope display: 2 V/div and 1 V/div traces."><figcaption>Scope display: 2 V/div and 1 V/div traces.</figcaption></figure><figure><img loading="lazy" src="img/image193.jpg" alt="Acquisition: many sweeps overlaid line up at the trigger point."><figcaption>Acquisition: many sweeps overlaid line up at the trigger point.</figcaption></figure><figure><img loading="lazy" src="img/image21.jpg" alt="Triggering: the trigger level and slope pick where each sweep starts."><figcaption>Triggering: the trigger level and slope pick where each sweep starts.</figcaption></figure><figure><img loading="lazy" src="img/image116.jpg" alt="Function generator equivalent circuit: V_s with 50 Ω inside."><figcaption>Function generator equivalent circuit: V_s with 50 Ω inside.</figcaption></figure><figure><img loading="lazy" src="img/image135.jpg" alt="KVL and RMS: 2.828·sin and 1.414·sin in series."><figcaption>KVL and RMS: 2.828·sin and 1.414·sin in series.</figcaption></figure></div>
+<div class="ex"><h3>Generator into 1 kΩ</h3><ol><li>Set 1 Vpp → internal V_s = 2 Vpp</li><li>I = 2 / (50 + 1000) = 1.905 mA pp</li><li>V_out = I × 1000</li></ol><div class="res">→ V_out = 1.905 Vpp (almost 2×)</div></div>
+<div class="why"><div class="panel"><h3>Why 2×?</h3><p>The generator assumes a matched 50 Ω load. Set ‘High Z’ load in its menu to make the display match.</p></div><div class="panel"><h3>Scope reading</h3><p>2.5 divisions × 2 V/div = 5 V. 4 divisions × 0.5 ms/div = 2 ms → 500 Hz.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="scope"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>DMM Block Diagram</p>
+<h4>Oscilloscope block Diagram</h4>
+<h4>Probe Grounding</h4>
+<p>It is usually put in between the bottom resistor.</p>
+<p>If connected to the top resistor, too much power will be dissipated from the second ground and the probe might melt.</p>
+<p>So, it requires a wire connecting the probe to the first ground.</p>
+<h4>Display</h4>
+<p>&lt;Heading3&gt;</p>
+<p>Top is display</p>
+<p>Bottom is voltage the instrument is actually measuring.</p>
+<p>When taking the waves from 2 stamps of time, the instrument will take matching waves with the red circle in the same place.</p>
+<p>Therefore, the wave with the red circle will be stable and relatively the same.</p>
+<p>Red circle is the trigger level.</p>
+<h4>Triggering</h4>
+<h4>Function Generator Equivalent Circuit</h4>
+<p>Vs = 2 VP-P</p>
+<p>Vs is set by the machine to be twice the desired output voltage.</p>
+<p>If R2 = 1000 Ω and Vs is 2 VP-P , what is VOUT?</p>
+<p>The instrument sets Vs with the assumption of a 50 Ω load</p>
+<p>I = Vs  / 1050Ω = 2 V / 1050 Ω</p>
+<p>VOUT = I • 1000Ω = 1.9 V</p>
+<p>KVL and RMS Voltages</p>
+<p>KVL applies for instantaneous voltages, not necessarily for RMS voltages!</p></div></details>
+</section>
+<section class="lab" id="cap">
+<div class="steps-tag">Lecture 11</div>
+<h2>12 · Capacitors</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab5/">Lab 5 · Capacitors &amp; Scope</a><a href="https://cad281.github.io/ese123-lab12/">Lab 12 · USB-C &amp; Final Assembly</a></div>
+<div class="msg">A capacitor is two conductors separated by an insulator. Charge piles up on the plates: <b>q = C·v</b>. Current through it depends on how fast the voltage changes: <b>i = C·dv/dt</b>. So it blocks DC, passes fast changes, and stores energy.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>What happens:</b> an electron goes into one plate and another comes out of the other plate, so current flows in the wires, but no electron crosses the insulator.</li><li><b>Displacement current:</b> the atoms in the insulator (dielectric) stretch: positive parts pulled one way, negative the other. That movement of charge counts as current, and stores energy. With it, KCL still holds.</li><li><b>q = Cv:</b> more charge needs more energy per charge, i.e. more voltage. C = q/v in coulombs per volt = <b>farads</b>. Typical values from ~1 pF to several F (supercaps).</li><li><b>Parallel plates:</b> C = εA/d (bigger plates, thinner insulator, higher permittivity → more C). Even a sheet of plastic wrap between foil makes ~300 nF.</li><li><b>Terminal equation</b> (passive sign convention): i = C·dv/dt, and v(t) = (1/C)∫i dt. For DC after a long time dv/dt = 0 → i = 0: <b>a capacitor is an open circuit at DC</b>.</li><li><b>For a sine</b> v = sin(ωt): i = Cω·cos(ωt), so the current grows with frequency: a capacitor “passes” high frequencies. This makes it a <b>frequency selector</b> (filters, Lab 5).</li><li><b>Mechanical analog:</b> a rubber membrane in a pipe. Water can’t pass through, but pushes back as it stretches.</li><li><b>Symbols:</b> two flat lines (non-polarised); one curved/+ marked (polarised, electrolytic). Unintended capacitances aren’t drawn but always exist.</li><li><b>R, L, C together:</b> V = iR, V = L·di/dt, V = (1/C)∫i dt. These integro-differential equations model a huge part of physics.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image105.jpg" alt="A capacitor in a circuit with LEDs: plates and insulator."><figcaption>A capacitor in a circuit with LEDs: plates and insulator.</figcaption></figure><figure><img loading="lazy" src="img/image52.jpg" alt="AC circuit: an LED pair lights through a capacitor."><figcaption>AC circuit: an LED pair lights through a capacitor.</figcaption></figure><figure><img loading="lazy" src="img/image121.jpg" alt="Capacitor current: charge in on one plate, out of the other."><figcaption>Capacitor current: charge in on one plate, out of the other.</figcaption></figure><figure><img loading="lazy" src="img/image32.jpg" alt="Displacement current: dielectric atoms stretch."><figcaption>Displacement current: dielectric atoms stretch.</figcaption></figure><figure><img loading="lazy" src="img/image91.jpg" alt="V–Q relation: stored charge vs voltage."><figcaption>V–Q relation: stored charge vs voltage.</figcaption></figure><figure><img loading="lazy" src="img/image113.jpg" alt="Plate capacitor C = εA/d ≈ 300 nF (plastic wrap); symbols, polarised (electrolytic)."><figcaption>Plate capacitor C = εA/d ≈ 300 nF (plastic wrap); symbols, polarised (electrolytic).</figcaption></figure><figure><img loading="lazy" src="img/image147.jpg" alt="Circuit symbols."><figcaption>Circuit symbols.</figcaption></figure><figure><img loading="lazy" src="img/image127.jpg" alt="Mechanical analog: a membrane in a pipe."><figcaption>Mechanical analog: a membrane in a pipe.</figcaption></figure><figure><img loading="lazy" src="img/image6.jpg" alt="After a long time dV/dt = 0, so no current."><figcaption>After a long time dV/dt = 0, so no current.</figcaption></figure><figure><img loading="lazy" src="img/image149.jpg" alt="V_C = sin(ωt) → dV/dt = ω cos(ωt): current increases with frequency."><figcaption>V_C = sin(ωt) → dV/dt = ω cos(ωt): current increases with frequency.</figcaption></figure><figure><img loading="lazy" src="img/image152.jpg" alt="Terminal constraint: q = Cv, i = C dv/dt."><figcaption>Terminal constraint: q = Cv, i = C dv/dt.</figcaption></figure></div>
+<div class="ex"><h3>Charge on a capacitor</h3><ol><li>C = 10 µF, V = 5 V</li><li>q = C·V = 10×10⁻⁶ × 5</li></ol><div class="res">→ q = 50 µC</div></div>
+<div class="ex"><h3>Current from a ramp</h3><ol><li>C = 1 µF, voltage rises 2 V in 1 ms</li><li>dv/dt = 2000 V/s</li><li>i = C·dv/dt = 1×10⁻⁶ × 2000</li></ol><div class="res">→ i = 2 mA</div></div>
+<div class="why"><div class="panel"><h3>Two jobs</h3><p>Frequency selector (filters) and energy storage (the Lab 12 supercap: E = ½CV²).</p></div><div class="panel"><h3>Polarity</h3><p>Electrolytic and supercaps: long lead = +. Backwards can damage them.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="cap"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Capacitor</h4>
+<p>The connectors will only have current in the direction of the arrow</p>
+<p>Top and Bottom are aluminums</p>
+<p>Middle is plastic (a good insulator)</p>
+<p>Current through the LEDs is zero, no light</p>
+<p>AC circuit</p>
+<p>One electron came in and one came out (current goes through)</p>
+<p>…but no electrons crossed the insulator</p>
+<p>… and charge has built up on the nodes (KCL does not hold)</p>
+<h4>Dielectric</h4>
+<h4>Displacement Current</h4>
+<p>Displacement current is a net movement of charge → Definition of current</p>
+<p>Even though no carriers crossed through the insulator</p>
+<p>KCL holds if we consider these displacement currents.</p>
+<p>There are positive and negative charges and the whole thing looks like a mix of them.</p>
+<p>The bottom attracts the positive charges and the top attracts negative charges, so the atom stretches.</p>
+<p>When it is stretched, there is energy stored.</p>
+<p>There is current because of the movement of charges.</p>
+<h4>V Q Relation</h4>
+<p>As more electrons are moving in, more energy is required.</p>
+<p>Energy per charge = voltage</p>
+<p>C voltage = charge</p>
+<p>q = Cv</p>
+<p>C = capacitor (constant)</p>
+<p>Plate capacitors:</p>
+<p>C = ɛA / d  ≈  300 nF	(for plastic wrap capacitor)</p>
+<p>ɛ is the permittivity of the insulator</p>
+<p>A is the area of the plates</p>
+<p>d is the distance between the plates</p>
+<p>Circuit symbols:</p>
+<p>Unintended capacitances aren’t shown on schematics</p>
+<p>Units:</p>
+<p>q = Cv</p>
+<p>C = q / v 	[coulomb / volt] = farad</p>
+<p>Typical values:</p>
+<p>1pF to 5 F</p>
+<h4>Mechanical Analog</h4>
+<p>iC = C = 0</p>
+<p>If the circuit settles down after ‘long’ time.</p>
+<p>q = CV</p>
+<p>= C</p>
+<p>iC = C</p>
+<p>In high frequency, there is 0 pressure.</p>
+<p>In low frequency, the circuit converges to a certain pressure</p>
+<p>VC = sin(ωt)</p>
+<p>= ω cost(ωt) →	increases with frequency	←	iC = C</p>
+<p>2 aspects of capacitor</p>
+<p>Frequency selector</p>
+<p>Ability to store energy</p>
+<p>Capacitor Values</p>
+<p>“Values of capacitance range from a few pF in semiconductors … ”</p>
+<h4>Terminal Constraint</h4>
+<p>q = Cv	i dt = C dv</p>
+<p>= C	dv =</p>
+<p>i = C	∫dv = ∫ dt</p>
+<p>Passive Sign Convention			v(t) =</p>
+<h4>Integro-differential Equations</h4>
+<p>V =  		Capacitance</p>
+<p>V = i R				Resistance</p>
+<p>V = L			Inductance</p>
+<p>Constant coefficient integro-differential equations describe much of classical physics. Many systems can be modeled using these electrical devices.</p></div></details>
+</section>
+<section class="lab" id="opamp">
+<div class="steps-tag">Lecture 12</div>
+<h2>13 · Op amps: VCVS, inverting, non-inverting, transimpedance</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab6/">Lab 6 · Operational Amplifiers</a><a href="https://cad281.github.io/ese123-lab11/">Lab 11 · ADC &amp; USB Charger</a></div>
+<div class="msg">An op amp is a voltage-controlled voltage source with a huge gain (µ ≈ 100 000). With <b>negative feedback</b> the inputs end up at the same voltage, and the gain depends only on the resistors: inverting <b>−R<sub>F</sub>/R<sub>IN</sub></b>, non-inverting <b>1 + R₁/R₂</b>.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>VCVS:</b> V<sub>out</sub> = µ·V<sub>in</sub>. Example: µ = 5, 2 V in → 10 V out.</li><li><b>An op amp</b> is a VCVS with µ → ∞, measuring the difference V₊ − V₋. Real limits: the output can’t go beyond the supply rails, so it clips.</li><li><b>Linear operation:</b> with µ = 100 000 and a 10 V output, the input difference is only 0.1 mV ≈ 0. So in the linear region: <b>V₊ = V₋, and no current flows into the inputs</b>.</li><li><b>Inverting amplifier:</b> V₊ = 0, so V₋ = 0 (virtual ground). KCL at V₋: V<sub>in</sub>/R<sub>IN</sub> + V<sub>out</sub>/R<sub>F</sub> = 0 → <b>V<sub>out</sub>/V<sub>in</sub> = −R<sub>F</sub>/R<sub>IN</sub></b>. Needs a negative supply to output negative voltages.</li><li><b>Non-inverting amplifier:</b> V₋ = V<sub>out</sub>·R₂/(R₁+R₂) = V<sub>in</sub> → <b>V<sub>out</sub>/V<sub>in</sub> = 1 + R₁/R₂</b>. With R₁ = 0 it’s a voltage follower (gain 1, no input power but real output power).</li><li><b>Wire it right:</b> feedback must go to the <b>−</b> input. Swap + and − and it’s unstable (it slams to a rail).</li><li><b>Transimpedance amplifier:</b> converts a current into a voltage. On your board: a 0.07 Ω sense resistor and a non-inverting gain of 1 + 150k/4.75k = 32.58 → <b>2.281 V per A</b> (used in Labs 6 and 11). A capacitor in the feedback reduces gain at high frequency (filters noise).</li><li><b>741 pin-out:</b> 2 = inverting input, 3 = non-inverting input, 4 = −V, 7 = +V, 6 = output, 1/5 = offset null.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image106.jpg" alt="Voltage-controlled voltage source with gain µ = 5."><figcaption>Voltage-controlled voltage source with gain µ = 5.</figcaption></figure><figure><img loading="lazy" src="img/image71.jpg" alt="An op amp is a VCVS where µ → ∞."><figcaption>An op amp is a VCVS where µ → ∞.</figcaption></figure><figure><img loading="lazy" src="img/image131.jpg" alt="Real-world limitations: the output can’t exceed the supply."><figcaption>Real-world limitations: the output can’t exceed the supply.</figcaption></figure><figure><img loading="lazy" src="img/image60.jpg" alt="Linear operation: V_out = µV_in with µ = 100 000."><figcaption>Linear operation: V_out = µV_in with µ = 100 000.</figcaption></figure><figure><img loading="lazy" src="img/image112.jpg" alt="Transfer curve: linear only for tiny inputs, then clips."><figcaption>Transfer curve: linear only for tiny inputs, then clips.</figcaption></figure><figure><img loading="lazy" src="img/image163.jpg" alt="Inverting op amp: V_out/V_in = −R_F/R_IN."><figcaption>Inverting op amp: V_out/V_in = −R_F/R_IN.</figcaption></figure><figure><img loading="lazy" src="img/image115.jpg" alt="Non-inverting op amp: V_out/V_in = 1 + R₁/R₂."><figcaption>Non-inverting op amp: V_out/V_in = 1 + R₁/R₂.</figcaption></figure><figure><img loading="lazy" src="img/image179.jpg" alt="Summary: input resistance of each amplifier."><figcaption>Summary: input resistance of each amplifier.</figcaption></figure><figure><img loading="lazy" src="img/image81.jpg" alt="Gain is controlled by resistors, independent of µ."><figcaption>Gain is controlled by resistors, independent of µ.</figcaption></figure><figure><img loading="lazy" src="img/image102.jpg" alt="Transimpedance amplifier on the project board: V/I = 2.281 Ω."><figcaption>Transimpedance amplifier on the project board: V/I = 2.281 Ω.</figcaption></figure><figure><img loading="lazy" src="img/image185.jpg" alt="741 pin-out."><figcaption>741 pin-out.</figcaption></figure></div>
+<div class="ex"><h3>Inverting amplifier</h3><ol><li>R_IN = 10 kΩ, R_F = 50 kΩ, V_in = 0.5 V</li><li>Gain = −50/10 = −5</li><li>V_out = −5 × 0.5</li></ol><div class="res">→ V_out = −2.5 V</div></div>
+<div class="ex"><h3>Non-inverting amplifier</h3><ol><li>R₁ = 50 kΩ (feedback), R₂ = 10 kΩ, V_in = 0.1 V</li><li>Gain = 1 + 50/10 = 6</li></ol><div class="res">→ V_out = 0.6 V</div></div>
+<div class="ex"><h3>Board current sensor</h3><ol><li>Gain = 1 + 150k/4.75k = 32.58</li><li>Z = 0.07 Ω × 32.58 = 2.281 Ω</li><li>I = 1.5 A → V = 1.5 × 2.281</li></ol><div class="res">→ V = 3.42 V</div></div>
+<div class="why"><div class="panel"><h3>Golden rules (with negative feedback)</h3><p>1. V₊ = V₋.  2. No current into the inputs.</p></div><div class="panel"><h3>Clipping</h3><p>With ±15 V supplies, the output can’t go past about ±13–14 V, whatever the gain says.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="opamp"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Voltage controlled voltage source (VCVS)</h4>
+<p>µ is the voltage gain</p>
+<p>µ = 5</p>
+<p>VCVSs are very useful, let’s stock them in every gain!</p>
+<p>Op amp</p>
+<p>Op amp is a VCVS where µ ⇒ ∞</p>
+<p>VOUT = µ VIN</p>
+<h4>Real world limitations</h4>
+<h4>Linear Operation</h4>
+<p>VOUT = µ VIN</p>
+<p>µ = 100000</p>
+<p>For linear operation:</p>
+<p>VIN = 0 V</p>
+<h4>Inverting operation amplifier</h4>
+<p>RIN = 10k</p>
+<p>RF = 50k</p>
+<p>VIN = 0.5V</p>
+<p>VOUT = -5 • 0.5</p>
+<p>VOUT = -2.5 V</p>
+<p>If there is a negative voltage power supply</p>
+<p>If negative 0V is high, the voltage will be negative and the Vout will be low.</p>
+<p>If the positive and negative sign are switched, it will not operate in the linear region and the equation will not be true. UNSTABLE CONFiGURATION</p>
+<h4>Non - inverting op amp</h4>
+<p>VIN = 0.1 V</p>
+<p>R1 = 50k</p>
+<p>R2 = 10k</p>
+<p>VOUT = 0.6 V</p>
+<p>Doesn’t need a negative power supply</p>
+<p>Consider R1 = 0</p>
+<p>q	PIN = 0</p>
+<p>POUT ≥ 0</p>
+<p>VOUT = VIN	This circuit has an input voltage of 0V with output power that is nonzero.</p>
+<p>RF = feedback resistor</p>
+<p>The input voltage is going through the positive, so the circuit is non inverted.</p>
+<p>The gain of these circuits is independent of µ.</p>
+<p>The input voltage is going through the negative terminal, so the circuit is inverted.</p>
+<p>VOUT / VIN = Voltage gain</p>
+<h4>Transimpedance amplifier</h4>
+<p>Capacitor reduces gain at high frequency</p>
+<h4>Analogs</h4>
+<p>741 pin out</p></div></details>
+</section>
+<section class="lab" id="numbers">
+<div class="steps-tag">Lecture 13</div>
+<h2>14 · Analog vs digital & number systems</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab7/">Lab 7 · Assembly Language &amp; Buzzer</a><a href="https://cad281.github.io/ese123-lab8/">Lab 8 · SOS in C</a><a href="https://cad281.github.io/ese123-lab9/">Lab 9 · Stopwatch &amp; Timer</a></div>
+<div class="msg">Analog signals are voltages proportional to something real. Digital signals use a few discrete levels, usually two (binary). Computers count in <b>binary</b>, and we write long binary numbers in <b>hexadecimal</b> (one hex digit = 4 bits).</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Analog:</b> voltage is an analog of a physical quantity (sound, light, temperature). Information depends on accuracy and bandwidth. Today we usually do: analog input → digital processing → analog output.</li><li><b>Digital:</b> the voltage is quantised into a few levels. Two levels (binary) is easiest because transistors only need to be fully ON or fully OFF, which wastes the least power.</li><li><b>Place value:</b> in decimal each place is ×10. In binary each place is ×2: 128 64 32 16 8 4 2 1.</li><li><b>Binary → decimal:</b> add the place values where there is a 1. 01110010 = 64 + 32 + 16 + 2 = 114.</li><li><b>Decimal → binary:</b> divide by 2 repeatedly and read the remainders bottom-up. 23 → 11 r1 → 5 r1 → 2 r1 → 1 r0 → 0 r1 → <b>10111</b>.</li><li><b>Counting:</b> with N bits you can count 0 to 2ᴺ − 1 (4 bits: 0–15, 8 bits: 0–255).</li><li><b>Hexadecimal:</b> digits 0–9, A=10 … F=15; place values 1, 16, 256, 4096, 65536. Each hex digit is exactly 4 bits, so group binary in fours from the right.</li><li><b>Conventions:</b> 13228d = 13 228 (decimal), 0x33AC or 33ACh (hex), 0b0011001110101100 (binary).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image167.jpg" alt="Analog signal: voltage is an analog of a physical quantity."><figcaption>Analog signal: voltage is an analog of a physical quantity.</figcaption></figure><figure><img loading="lazy" src="img/image83.jpg" alt="Digital voltage: quantised into discrete steps."><figcaption>Digital voltage: quantised into discrete steps.</figcaption></figure><figure><img loading="lazy" src="img/image3.jpg" alt="Binary signal: two levels (high/true/1, low/false/0)."><figcaption>Binary signal: two levels (high/true/1, low/false/0).</figcaption></figure><figure><img loading="lazy" src="img/image190.jpg" alt="Decimal 23 → binary 10111 by repeated division."><figcaption>Decimal 23 → binary 10111 by repeated division.</figcaption></figure><figure><img loading="lazy" src="img/image63.jpg" alt="Binary 01110010 → decimal 114."><figcaption>Binary 01110010 → decimal 114.</figcaption></figure><figure><img loading="lazy" src="img/image124.jpg" alt="How to count in binary: 4 bits count to 15."><figcaption>How to count in binary: 4 bits count to 15.</figcaption></figure><figure><img loading="lazy" src="img/image16.jpg" alt="Hexits: each hex digit = 4 bits (2D38h, 0x46E4)."><figcaption>Hexits: each hex digit = 4 bits (2D38h, 0x46E4).</figcaption></figure><figure><img loading="lazy" src="img/image39.jpg" alt="Hexadecimal place values: 0x9013 = 36 883."><figcaption>Hexadecimal place values: 0x9013 = 36 883.</figcaption></figure><figure><img loading="lazy" src="img/image17.jpg" alt="Decimal 13228 → hex 33AC."><figcaption>Decimal 13228 → hex 33AC.</figcaption></figure><figure><img loading="lazy" src="img/image35.jpg" alt="Conventions: 13228d = 0x33AC = 0b0011001110101100."><figcaption>Conventions: 13228d = 0x33AC = 0b0011001110101100.</figcaption></figure></div>
+<div class="ex"><h3>Hex ↔ binary</h3><ol><li>0x2D38 → 2=0010, D=1101, 3=0011, 8=1000</li><li>= 0b0010110100111000</li><li>0b100011011100100 → group: 100 0110 1110 0100</li><li>= 0x46E4</li></ol><div class="res">→ Group by 4 bits</div></div>
+<div class="why"><div class="panel"><h3>Powers of two to memorise</h3><p>1 2 4 8 16 32 64 128 256 512 1024</p></div><div class="panel"><h3>Bit masks</h3><p>Bit n has value 2ⁿ: bit 0 = 1, bit 3 = 8, bit 5 = 32, bit 6 = 64.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="numbers"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Analog vs. digital</h4>
+<p>Analog: voltage is proportional to something (sound, pressure, light, temperature, antenna voltage)</p>
+<p>Digital: voltage has discrete values (integers)</p>
+<p>Back Then:</p>
+<p>Inputs (analog) → process (analog) → outputs (analog)</p>
+<p>Now:</p>
+<p>Inputs (analog) → process (digital) → outputs (analog)</p>
+<h4>Analog signals</h4>
+<p>Voltage is an analog of a physical quantity</p>
+<p>Amount of information conveyed depends on accuracy … and bandwidth</p>
+<p>Tradespace</p>
+<p>Depends on cost, accuracy, power consumption, and speed</p>
+<p>Curta Operations</p>
+<p>63+119</p>
+<p>Load input register with 63</p>
+<p>Clear output register</p>
+<p>Add input register to output register</p>
+<p>Load input register with 119</p>
+<p>Add input register to output register</p>
+<p>This is a program</p>
+<h4>Digital Voltage Signals:</h4>
+<h4>Binary voltage signals</h4>
+<h4>Number System</h4>
+<h4>Decimal system</h4>
+<p>0, 1, 2, 3, 4, 5, 6, 7, 8, 9</p>
+<p>Not only the number, there needs to be a sequence</p>
+<p>9           2           4           8           7           6           3           5           1           0</p>
+<p>109      108       107          106      105         104        103        102        101       100</p>
+<p>0 - ones	5 - hundreds</p>
+<p>1 - tens	3 - thousands</p>
+<h4>Binary system</h4>
+<p>&lt;Heading3&gt;</p>
+<h4>Hexadecimal system</h4>
+<h4>Conventions</h4></div></details>
+</section>
+<section class="lab" id="mcu">
+<div class="steps-tag">Lecture 13–14</div>
+<h2>15 · Microcontrollers, the ALU & assembly language</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab7/">Lab 7 · Assembly Language &amp; Buzzer</a></div>
+<div class="msg">A <b>microcontroller</b> is a whole small computer on one chip: CPU, memory (flash + RAM) and peripherals (I/O pins, timers, ADC…). Its <b>ALU</b> does simple operations on registers, one clock tick at a time. You program it in <b>assembly</b> (Lab 7) or C (Labs 8–12).</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Microcontroller vs microprocessor:</b> integrated memory, lower cost, lower power, smaller, no cooling, few extra parts, and built-in peripherals: I/O pins, oscillator, ADC, voltage references, PWM, debug interface, timer/counter, watchdog timer, serial interfaces.</li><li><b>Watchdog timer:</b> resets the chip automatically if the program stops responding.</li><li><b>ATmega4809:</b> 8-bit AVR, 48 kB flash, 32 general-purpose registers r0–r31, ports A–F (pins PA0…PF6). We run it at 20 MHz (3.33 MHz in Lab 7 with the default prescaler).</li><li><b>ALU</b> (arithmetic logic unit) operations: add, subtract, compare, AND, OR, XOR, complement, increment, decrement, move, shift, rotate.</li><li><b>8-bit maths and the carry:</b> 99 + 160 = 259, which doesn’t fit in 8 bits: the result is 00000011 (3) and the <b>carry flag</b> is set. 99 − 99 = 0 sets the zero flag.</li><li><b>Discrete time:</b> everything happens on clock ticks. Most AVR instructions take one cycle; branches and some others take 2–3.</li><li><b>Machine language vs assembly:</b> ADD r11, r7 is the 16-bit code 0000 1100 1011 0111 (format 000011rdddddrrrr). Assembly is the human-readable version; the assembler translates it.</li><li><b>Programming flow:</b> assembly (or C) → assembler/compiler → machine code (hex) → programmer → flash memory on the chip.</li><li><b>Key instructions:</b> ldi (load immediate), mov, add, sub, subi, inc, dec, clr, cpi (compare immediate), breq/brne (branch if equal/not equal), brcc/brcs (carry clear/set), rjmp (jump), out (write an I/O register).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image88.jpg" alt="Microcontroller architecture: microprocessor + memory + I/O on one chip."><figcaption>Microcontroller architecture: microprocessor + memory + I/O on one chip.</figcaption></figure><figure><img loading="lazy" src="img/image148.jpg" alt="Architecture: microprocessor, non-volatile memory, memory, I/O."><figcaption>Architecture: microprocessor, non-volatile memory, memory, I/O.</figcaption></figure><figure><img loading="lazy" src="img/image117.jpg" alt="AVR architecture block diagram: flash, registers, ALU, peripherals."><figcaption>AVR architecture block diagram: flash, registers, ALU, peripherals.</figcaption></figure><figure><img loading="lazy" src="img/image138.jpg" alt="ATmega4809 pin-out on the project board."><figcaption>ATmega4809 pin-out on the project board.</figcaption></figure><figure><img loading="lazy" src="img/image143.jpg" alt="ALU and the 32 general-purpose registers."><figcaption>ALU and the 32 general-purpose registers.</figcaption></figure><figure><img loading="lazy" src="img/image55.jpg" alt="Discrete time: one instruction per clock cycle (mostly); we run at 20 MHz."><figcaption>Discrete time: one instruction per clock cycle (mostly); we run at 20 MHz.</figcaption></figure><figure><img loading="lazy" src="img/image65.jpg" alt="Programming flow: assembly → machine code → programmer → hardware."><figcaption>Programming flow: assembly → machine code → programmer → hardware.</figcaption></figure><figure><img loading="lazy" src="img/image69.jpg" alt="Programming flow from C."><figcaption>Programming flow from C.</figcaption></figure><figure><img loading="lazy" src="img/image36.jpg" alt="Assembly code for a counting loop (flowchart and listing)."><figcaption>Assembly code for a counting loop (flowchart and listing).</figcaption></figure></div>
+<div class="ex"><h3>Buzzer in assembly</h3><ol><li>ldi r16, 0b01000000 ; bit 6</li><li>out PORTF_DIR, r16 ; PF6 = output</li><li>loop: ldi r16, 0b01000000</li><li>out PORTF_OUT, r16 ; PF6 high</li><li>ldi r16, 0b00000000</li><li>out PORTF_OUT, r16 ; PF6 low</li><li>rjmp loop</li></ol><div class="res">→ PF6 toggles forever → square wave on the buzzer</div></div>
+<div class="ex"><h3>Machine code for ADD r11, r7</h3><ol><li>Format 000011 r ddddd rrrr</li><li>d = 11 = 01011, r = 7 = 00111</li><li>r’s top bit = 0, rrrr = 0111</li></ol><div class="res">→ 0000 1100 1011 0111</div></div>
+<div class="why"><div class="panel"><h3>Note on the class notes</h3><p>PORTA_OUT = 19 = 0x13 = 0b00010011 (the notes show 0b00010001, a typo).</p></div><div class="panel"><h3>Frequency from cycles</h3><p>f = f_clk / (cycles per period). 3.33 MHz / 7576 cycles ≈ 440 Hz.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="mcu"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>Microcontroller Architecture</p>
+<p>Compared to microprocessors:</p>
+<p>Integrated memory</p>
+<p>RAM</p>
+<p>Flash</p>
+<p>Lower Cost</p>
+<p>Lower power</p>
+<p>Smaller</p>
+<p>Doesn’t require cooling</p>
+<p>Doesn’t required Ancillary circuitry</p>
+<p>Built-in peripherals</p>
+<p>I/O pins</p>
+<p>Oscillator</p>
+<p>Analog to digital converter</p>
+<p>Voltage references</p>
+<p>Pulse width modulation</p>
+<p>Debugging interface</p>
+<p>Timer / counter</p>
+<p>Watchdog timer</p>
+<p>Serial interfaces</p>
+<p>Watchdog timer - automatically reset when isn’t moving in a long time</p>
+<p>I/O lines use to communicate with outside world</p>
+<p>&lt;Heading2&gt;</p>
+<h4>Atmega4809</h4>
+<p>Everything circle is the I / O pins</p>
+<p>PORTA_OUT = 19 = 0 x 13 = 0b00010001 - bit 0</p>
+<p>PA0 = 5</p>
+<h4>ALU (Arithmetic Logic Unit)</h4>
+<p>Add</p>
+<p>Subtract</p>
+<p>Compare</p>
+<p>AND</p>
+<p>OR</p>
+<p>XORComplement</p>
+<p>Increment</p>
+<p>Decrement</p>
+<p>Move Shift</p>
+<p>Rotate</p>
+<h4>Addition</h4>
+<p>Binary	decimal</p>
+<p>01100011	 99</p>
+<p>+ 00000001	+ 1</p>
+<p>—------------ 	—---</p>
+<p>01100100	100</p>
+<h4>Subtraction</h4>
+<p>Binary	decimal	Binary	Decimal	Binary	Decimal</p>
+<p>01100011	   99	  01100011	99	 01100011	 99</p>
+<p>+ 10100000	+160	- 00000001	- 1	-01100011	-99</p>
+<p>—------------ 	—---	—-------------	—--	—-----------	—---</p>
+<p>100000011	 259	01100010	98	00000000	   0</p>
+<p>|</p>
+<p>Carry flag set</p>
+<p>Discrete Time (synchronous)</p>
+<p>Most instructions in one clock cycle. A few instructions take more than that.</p>
+<p>We will be running our microcontroller at 20 MHz.</p>
+<h4>Machine Language</h4>
+<p>Add instruction format: 000011rdddddrrrr</p>
+<p>ddddd = 5 bits to encode the register</p>
+<p>r     rrrr = 5 bits to encode the other register</p>
+<p>Ex: to add the contents of r7 to r11</p>
+<p>With the results going into r11</p>
+<p>0000110010110111   - the code to type in the machine; really tedious</p>
+<h4>Assembly Language</h4>
+<p>Add instruction format: 000011rdddddrrrr</p>
+<p>Ex: to add the contents of r7 to r11</p>
+<p>With the results going into r11</p>
+<p>Add r11, r7    - code that is much readable to human</p>
+<p>Programing Flow</p>
+<h4>Assembly Instructions</h4>
+<p>Add r16, r17</p>
+<p>Add contents of r16 and r17, put the result into r16</p>
+<p>sub r16, r17</p>
+<p>Subtract r17 from r16, put the result in r16</p>
+<p>subi r16, 23</p>
+<p>Subtract 23 from quantity in r16</p>
+<p>inc r16</p>
+<p>Increment r16</p>
+<p>dec r16</p>
+<p>Decrement r16</p>
+<p>clr r16</p>
+<p>Clear r16</p>
+<p>rjump label</p>
+<p>Relative jump to label</p>
+<p>cpi r16, 11</p>
+<p>Compare r16 to 11</p>
+<p>breq label</p>
+<p>Branch (jump) to label if previous result was zero</p>
+<p>brne label</p>
+<p>Branch to label if previous result was not zero</p>
+<p>mov r16, r17</p>
+<p>Move contents of r17 to r16</p>
+<p>ldi r16, 27</p>
+<p>Load r16 with 27</p>
+<p>brcc label</p>
+<p>Branch to label if previous operation did not carry</p>
+<p>brcs label</p>
+<p>Branch to label if previous operation did carry</p>
+<p>AVR Multiplication</p>
+<h4>Buzzer assembly code</h4>
+<p>ldi r16, 0b01000000</p>
+<p>out PORTF_DIR, r16</p>
+<p>loop:</p>
+<p>ldi r16, 0b01000000</p>
+<p>out PORTF_OUT, r16</p>
+<p>ldi r16, 0b00000000</p>
+<p>out PORTF_OUT, r16</p>
+<p>rjmp loop</p>
+<p>In C this would be written: 13*6</p></div></details>
+</section>
+<section class="lab" id="ports">
+<div class="steps-tag">Lecture 15 (Lesson 13)</div>
+<h2>16 · Ports & C, Morse, LED drivers, ESD & electrical safety</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab8/">Lab 8 · SOS in C</a></div>
+<div class="msg">Each port (A…F) has registers: <b>DIR</b> (1 = output), <b>OUT</b> (what an output drives) and <b>IN</b> (what the pin reads). C lets you write <code>PORTA_OUT = 0b11110111;</code> instead of assembly. This lecture also covers C data types and how to stay safe with electricity.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Port registers:</b> PORTA_DIR, PORTA_OUT and PORTA_IN together control pins PA0…PA7, one bit per pin.</li><li><b>A byte</b> = 8 bits = 0…255 (0x00…0xFF). Bigger numbers use more bytes; negative numbers use the top bit as a sign; text uses ASCII/Unicode; decimals use IEEE floating point.</li><li><b>The same byte means different things:</b> 0xA6 as unsigned char = 166, as signed char = −90, as a character = ‘¦’. The C type decides.</li><li><b>C types (AVR):</b> unsigned char 0…255; signed char −128…127; unsigned int 0…65 535; signed int −32 768…32 767; long = 4 bytes.</li><li><b>C rules:</b> a program is a set of functions; exactly one is named <code>main</code>; functions take 0+ typed arguments and return 0 or 1 typed value; statements end with <code>;</code>; comments start with <code>//</code>. <code>int main(void)</code>: returns int, takes nothing.</li><li><b>Morse code:</b> dot = 1 unit on, dash = 3 on, gap inside a letter = 1, between letters = 3, between words = 7. SOS = ··· −−− ···.</li><li><b>LED drivers:</b> a pin can source current (LED to ground, 1 = on) or sink it (LED from +5 V, 0 = on). Our board sinks: the LEDs are <b>active-low</b>. A totem-pole output uses a p-FET to pull up and an n-FET to pull down; n-channel FETs are better in silicon, so sinking is stronger.</li><li><b>ESD:</b> static from your body (thousands of volts) can destroy chips. Use a wrist strap/ground mat and touch ground first.</li><li><b>Shock and burns:</b> about 290 US electrocutions per year (≈45 from consumer products). Skin resistance can be > 100 kΩ dry but much less wet; ~10 mA makes you unable to let go, ~100 mA across the heart can be fatal. Burns come from high voltage, high current, RF and hot parts (soldering!).</li><li><b>Grounding protects people:</b> a metal case connected to earth sends fault current to ground instead of through you. <b>GFCI</b> compares current out and back; a difference means current is leaking (maybe through a person) and it trips. Breakers: overcurrent (wiring), ground-fault (shock), arc-fault (fire).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image75.jpg" alt="PORTA_OUT bits drive pins PA0–PA7."><figcaption>PORTA_OUT bits drive pins PA0–PA7.</figcaption></figure><figure><img loading="lazy" src="img/image43.jpg" alt="PORTA_DIR switches each pin between input and output."><figcaption>PORTA_DIR switches each pin between input and output.</figcaption></figure><figure><img loading="lazy" src="img/image73.jpg" alt="A port pin: OUT, DIR and IN registers."><figcaption>A port pin: OUT, DIR and IN registers.</figcaption></figure><figure><img loading="lazy" src="img/image42.jpg" alt="C data types: the byte A6 as unsigned (166), signed (−90) or a character."><figcaption>C data types: the byte A6 as unsigned (166), signed (−90) or a character.</figcaption></figure><figure><img loading="lazy" src="img/image173.jpg" alt="Table of C types and their ranges."><figcaption>Table of C types and their ranges.</figcaption></figure><figure><img loading="lazy" src="img/image7.jpg" alt="A first C program: set up the ports and blink."><figcaption>A first C program: set up the ports and blink.</figcaption></figure><figure><img loading="lazy" src="img/image85.jpg" alt="International Morse code."><figcaption>International Morse code.</figcaption></figure><figure><img loading="lazy" src="img/image72.jpg" alt="Serial communication: bits sent one at a time."><figcaption>Serial communication: bits sent one at a time.</figcaption></figure><figure><img loading="lazy" src="img/image136.jpg" alt="LED drivers: sourcing vs sinking current."><figcaption>LED drivers: sourcing vs sinking current.</figcaption></figure><figure><img loading="lazy" src="img/image157.jpg" alt="Totem-pole output: p-channel on top, n-channel below."><figcaption>Totem-pole output: p-channel on top, n-channel below.</figcaption></figure><figure><img loading="lazy" src="img/image62.jpg" alt="ESD damage prevention: a 1000 V human through the chip."><figcaption>ESD damage prevention: a 1000 V human through the chip.</figcaption></figure><figure><img loading="lazy" src="img/image25.jpg" alt="Human body model: skin resistance and dangerous currents."><figcaption>Human body model: skin resistance and dangerous currents.</figcaption></figure><figure><img loading="lazy" src="img/image13.jpg" alt="Grounding the metal case protects the user."><figcaption>Grounding the metal case protects the user.</figcaption></figure><figure><img loading="lazy" src="img/image174.jpg" alt="Plug: power, neutral, ground."><figcaption>Plug: power, neutral, ground.</figcaption></figure></div>
+<div class="ex"><h3>Which LED is lit?</h3><ol><li>PORTA_DIR = 0b11111111 (all outputs)</li><li>PORTA_OUT = 0b11110111 → only PA3 is 0</li><li>LEDs are active-low → the LED on PA3 is on</li><li>PORTC_OUT bit 0 = 0 turns on Q5 (LED enable)</li></ol><div class="res">→ The LED on PA3 (D4) lights</div></div>
+<div class="why"><div class="panel"><h3>Active-low</h3><p>On this board: LED on ⇔ its PORTA bit = 0. Button pressed ⇔ its PORTE bit = 0.</p></div><div class="panel"><h3>Hex shorthand</h3><p>0b11110111 = 0xF7. Write whichever is clearer.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="ports"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Lesson 13 - Ports and C</h4>
+<p>Aritecheture</p>
+<p>Port Registers</p>
+<p>PORTA_OUT</p>
+<p>PORTA_IN</p>
+<p>PORTA_DIR</p>
+<p>Collectively controls pins PA0 through PA7</p>
+<p>A switch that controls input or output</p>
+<p>Port Pin</p>
+<p>Machine/Assembly Language</p>
+<p>Add instruction format: 000011rdddddrrrr</p>
+<p>Ex: to add the contents of r7 to r11</p>
+<p>With the results going into r11</p>
+<p>Add r11, r7</p>
+<p>Programming Flow</p>
+<p>Bytes</p>
+<p>A byte is an ordered collection of 8 bits</p>
+<p>Binary</p>
+<p>Hex</p>
+<p>Decimal</p>
+<p>How to represent:</p>
+<p>00000000</p>
+<p>0</p>
+<p>0</p>
+<p>numbers &gt; 255</p>
+<p>multiple bytes</p>
+<p>00000001</p>
+<p>1</p>
+<p>1</p>
+<p>negative numbers</p>
+<p>use 1st bit for sign</p>
+<p>00000010</p>
+<p>2</p>
+<p>2</p>
+<p>decimal numbers</p>
+<p>IEEE format</p>
+<p>00000011</p>
+<p>3</p>
+<p>3</p>
+<p>fractions</p>
+<p>?</p>
+<p>00000100</p>
+<p>4</p>
+<p>4</p>
+<p>irrational numbers</p>
+<p>?</p>
+<p>…</p>
+<p>…</p>
+<p>…</p>
+<p>imaginary numbers</p>
+<p>IEEE format</p>
+<p>11111110</p>
+<p>FE</p>
+<p>254</p>
+<p>text</p>
+<p>ASCII, unicode</p>
+<p>11111111</p>
+<p>FF</p>
+<p>255</p>
+<p>sound and images</p>
+<p>Multiple formats</p>
+<p>C data type</p>
+<p>A6</p>
+<p>Unsigned char - if this is an unsigned number it represents 166 decimal</p>
+<p>Signed char - if this is a signed number it represents -90 decimal</p>
+<p>Char - if this is a character it represents ‘:’ broken pipe</p>
+<p>A6 A3 = This is a short integer</p>
+<p>A6 A3 C9 5A = this is an integer</p>
+<p>A6 A3 C9 5A A7 E9 3D 5I = this is a long integer</p>
+<p>Some C types</p>
+<p>type</p>
+<p>size</p>
+<p>min</p>
+<p>max</p>
+<p>Unsigned char</p>
+<p>1 byte</p>
+<p>0</p>
+<p>255</p>
+<p>Signed char</p>
+<p>1 byte</p>
+<p>-128</p>
+<p>127</p>
+<p>Unsigned int</p>
+<p>2 bytes</p>
+<p>0</p>
+<p>65535</p>
+<p>Signed int</p>
+<p>2 bytes</p>
+<p>-32768</p>
+<p>32767</p>
+<p>Unsigned long</p>
+<p>4 bytes</p>
+<p>0</p>
+<p>C Functions</p>
+<p>int main (void)	void = no arguments ; if not void, there will be arguments</p>
+<p>{	main = name of the function</p>
+<p>}	int = type of the data returned</p>
+<p>C rules</p>
+<p>A C program consists of a bunch of functions</p>
+<p>Exactly one function must be name “main”</p>
+<p>Functions may have zero to many typed arguments</p>
+<p>Functions return zero or one typed result</p>
+<p>Statements end with a “;”</p>
+<p>Comments start with a “//”</p>
+<p>International Morse code</p>
+<p>Serial communication</p>
+<p>LED drivers</p>
+<p>Using the second model due to the material</p>
+<p>Totem Pole Output</p>
+<p>In silicon, n-channel FETs are better than p-channel FETs</p>
+<p>ESD damage</p>
+<p>ESD Damage Prevention</p>
+<p>Electrocutions</p>
+<p>US electrocutions</p>
+<p>On average 290 people die each year from electrocutions</p>
+<p>- on average 45 are due to consumer products</p>
+<p>Men die at a rate 9x that of women from consumer product electrocutions</p>
+<p>Young people are less likely to</p>
+<p>Burns:</p>
+<p>High voltage</p>
+<p>High current</p>
+<p>RF</p>
+<p>Hot components</p>
+<p>Soldering</p>
+<h4>Grounding</h4>
+<p>One way to protect users is to create a metal boundary around the circuit.</p>
+<p>Another way is to connect to the ground.</p>
+<p>Third way is to add a connection of the metal box to the ground so when the circuit breaks, current is directed to the ground and does not burn the human. Better way compared to two other ways.</p>
+<p>The plug has a ground pole that is longer than the other two poles to protect the users.</p>
+<p>Old lightbulb design - There’s no ground. Just power and neutral so users can easily get shocked.</p>
+<p>The bad design was originally required by the glass blowing technology of 1881. …still in use today, even as glass bulbs become extinct.</p>
+<p>Modern - outlet opposite down so coin will fall off and be more safe</p>
+<p>Some users want to fix appliances, so open the metal box.</p>
+<p>GFCI - ground-fault circuit interrupter. (ground-fault protection breaker)</p>
+<p>There will be 2 ammeters.</p>
+<p>If 2 ammeters are the same value, it’s fine.</p>
+<p>If the values are different, the wire will open, so current will not flow through the wire and hit the human.</p>
+<p>Circuit breakers</p>
+<p>Type</p>
+<p>Prevents</p>
+<p>Current</p>
+<p>Overheating and damage to house wiring</p>
+<p>Ground fault</p>
+<p>Electrocution (injury from electric shock)</p>
+<p>Arc fault</p>
+<p>Fire</p>
+<p>Lockout Breakers</p>
+<p>This locks the item with the power on.</p></div></details>
+</section>
+<section class="lab" id="buttons">
+<div class="steps-tag">Lecture 16</div>
+<h2>17 · Switches, bit masks, if statements & the multiplexed display</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab9/">Lab 9 · Stopwatch &amp; Timer</a></div>
+<div class="msg">Buttons pull a pin to ground, so <b>pressed = 0</b>. To test one button you AND the port with a <b>mask</b> that has a 1 only at that bit. The 4-digit display lights <b>one digit at a time</b>, fast enough that your eye sees all four. Integer <b>/</b> and <b>%</b> split a number into digits.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Switch to logic:</b> a switch and a pull-up resistor make a 0/1 signal. A pull-up holds the pin at 1; pressing connects it to ground (0). Problems: incompatible or unsafe logic levels, the ‘in-between’ position of a slide switch, and <b>switch bounce</b> (one press looks like several).</li><li><b>Bitwise AND:</b> each bit separately: 1 only if both are 1. PORTE_IN & 0b00000001 keeps only bit 0 (UP) and clears the rest.</li><li><b>If with buttons:</b> <code>if ((PORTE_IN &amp; 0b00000001) == 0) { /* UP pressed */ }</code>. UP = bit 0, OK = bit 1, DOWN = bit 2.</li><li><b>Bitwise vs logical:</b> x = 0b01010101, y = 0b10101010. x &amp; y = 0 (no common 1 bits) but x &amp;&amp; y = 1 (both are non-zero = true). Use &amp; for masks, &amp;&amp; to combine conditions.</li><li><b>Other operators:</b> ! (logical NOT), ~ (flip every bit), z++ (add 1), parentheses force the order: always bracket (PORTE_IN &amp; mask).</li><li><b>Why multiplex the display?</b> 4 digits × 8 segments + more = 34 LEDs but only 27 pins. So the digits share segment lines and a transistor turns on one digit at a time, for ~1.5 ms each.</li><li><b>Segments are active-low</b> too: 0 = lit.</li><li><b>Integer division:</b> in C, / on ints throws away the fraction: 42/10 = 4. % gives the remainder: 42 % 10 = 2. (On floats, / gives 4.2.)</li><li><b>Loops:</b> <code>for (i = 1; i &lt;= 10; i++)</code> runs 10 times: initialise once, test before each pass, update after each pass.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image97.jpg" alt="Switch for logic: an SPDT switch between +5 V and ground."><figcaption>Switch for logic: an SPDT switch between +5 V and ground.</figcaption></figure><figure><img loading="lazy" src="img/image10.jpg" alt="A push button with a pull-up resistor to +5 V."><figcaption>A push button with a pull-up resistor to +5 V.</figcaption></figure><figure><img loading="lazy" src="img/image103.jpg" alt="An if statement checking the UP button with a mask."><figcaption>An if statement checking the UP button with a mask.</figcaption></figure><figure><img loading="lazy" src="img/image50.jpg" alt="The problem: 34 LEDs, only 27 pins."><figcaption>The problem: 34 LEDs, only 27 pins.</figcaption></figure><figure><img loading="lazy" src="img/image44.jpg" alt="The solution: share segment lines, light one digit at a time."><figcaption>The solution: share segment lines, light one digit at a time.</figcaption></figure><figure><img loading="lazy" src="img/image133.jpg" alt="The display wiring on the project schematic."><figcaption>The display wiring on the project schematic.</figcaption></figure><figure><img loading="lazy" src="img/image77.jpg" alt="display_digit(): one case per character."><figcaption>display_digit(): one case per character.</figcaption></figure><figure><img loading="lazy" src="img/image142.jpg" alt="display_digit(char number, char digit)."><figcaption>display_digit(char number, char digit).</figcaption></figure><figure><img loading="lazy" src="img/image14.jpg" alt="A compound statement: a block in braces."><figcaption>A compound statement: a block in braces.</figcaption></figure><figure><img loading="lazy" src="img/image170.jpg" alt="for loops and relational operators."><figcaption>for loops and relational operators.</figcaption></figure><figure><img loading="lazy" src="img/image12.jpg" alt="for-loop flowchart: initialise, test, body, update."><figcaption>for-loop flowchart: initialise, test, body, update.</figcaption></figure></div>
+<div class="ex"><h3>Which button?</h3><ol><li>PORTE_IN = 0b01101101</li><li>Mask OK = 0b00000010</li><li>AND → 0b00000000 = 0</li></ol><div class="res">→ OK (bit 1) is pressed</div></div>
+<div class="ex"><h3>Split 6837 into digits</h3><ol><li>6837 / 1000 = 6</li><li>6837 % 1000 / 100 = 8</li><li>6837 % 100 / 10 = 3</li><li>6837 % 10 = 7</li></ol><div class="res">→ 6, 8, 3, 7</div></div>
+<div class="why"><div class="panel"><h3>Mask = 1 << n</h3><p>Bit 4 → 16, bit 6 → 64. ‘Detect bit 6, ignore the rest’ → x = 64.</p></div><div class="panel"><h3>Debounce</h3><p>Software waits a few ms and checks again, or only reacts on release.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="buttons"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Switches For Logic</h4>
+<p>The middle is the switch symbol, 2 paths that can go through.</p>
+<p>Problems…</p>
+<p>Logic levels may be incompatible</p>
+<p>Logic levels may no be safe</p>
+<p>Switch is expensive (SPDT - single pole double throw)</p>
+<p>Switch ‘intermediate position’</p>
+<p>Problems:</p>
+<p>Logic level may be incompatible</p>
+<p>Switch bounce</p>
+<p>When user intends to press a button one time, it bounces, so the microcontroller reads three hits.</p>
+<p>AND GATE</p>
+<p>0</p>
+<p>1</p>
+<p>0</p>
+<p>0</p>
+<p>0</p>
+<p>1</p>
+<p>0</p>
+<p>1</p>
+<p>Release = 1</p>
+<p>Open = 0</p>
+<p>PORTE_IN</p>
+<p>0101111(0/1)	Last 3 digits = switch result</p>
+<p>00000001	when only dealing with last switch, only last bit matters</p>
+<p>0000000_	If 1, release.</p>
+<p>4k UHD -1 video:</p>
+<p>3840</p>
+<p>2160</p>
+<p>2160 rows/frame x 2849 pix/row x 10 bits/color x 3 colors/pix x 60 frames/sec = 14,929,920,000 bits/sec</p>
+<p>Human optic nerve bandwidth: 8,900,000 bits/sec</p>
+<p>0.06% of data can be carried to brain</p>
+<p>Data compression is required</p>
+<p>Bitwise AND</p>
+<p>PORTE_IN &amp;  0b00000001</p>
+<p>PORTE_IN = input register for OPORTE</p>
+<p>Bitwise AND</p>
+<p>PORTE_IN = 01101101		PORTE_IN = 01101101</p>
+<p>01101101	01101101</p>
+<p>00000001	00000010</p>
+<p>AND		AND</p>
+<p>00000001	00000000</p>
+<p>Result is TRUE		result is FALSE</p>
+<p>Up switch release	UP switch is pressed</p>
+<p>End result depends only on bit 0 of PORTE</p>
+<p>Which is connected to the OK switch</p>
+<h4>If with buttons</h4>
+<p>if (expression)</p>
+<p>program_statement</p>
+<p>// is the UP button pressed?</p>
+<p>If ((PORTE_IN &amp; 0b00000001) == 0)</p>
+<p>{</p>
+<p>// UP is pressed, do the UP thing</p>
+<p>}</p>
+<p>int i = 3;</p>
+<p>// is the OK button pressed?</p>
+<p>If (( PORTE_IN &amp; 0b00000010) == 0)</p>
+<p>{</p>
+<p>// OK is pressed, do the OK thing</p>
+<p>}</p>
+<p>Logical vs bitwise operators</p>
+<p>char x = 0b01010101;   //  logical true	logical = talking about whole 8 bits</p>
+<p>char y = 0b10101010;   //  logical true</p>
+<p>char z = 0b00000000;   //  logical false</p>
+<p>char i, j;</p>
+<p>void main (void)</p>
+<p>{</p>
+<p>i = x &amp; y;     //  bitwise AND operator</p>
+<p>j = x &amp;&amp; y;  // logical AND operator</p>
+<p>}</p>
+<p>01010101	true</p>
+<p>10101010	true</p>
+<p>AND (bitwise)		AND (logical)</p>
+<p>i = 00000000	j = 1 (true)</p>
+<h4>Useful C</h4>
+<p>Parenthesis: (PORTE_IN &amp; 0b00000010) forces evaluation first</p>
+<p>Logical NOT operator:	 j = !( x &amp;&amp; y);	True ⇒ False, 	False ⇒ True</p>
+<p>Ones complement (bit inversion):	z = ~PORTE_IN; 	0111 ⇒ 1000,	1100 ⇒ 0011</p>
+<p>Assignment operator:	z = z + 1;	Increment: z++;</p>
+<p>A problem with using seven segment LED</p>
+<p>A solution: The digit will light up one by one.</p>
+<p>Light up fast enough that the human eye will perceive all 4 digits as illuminated.</p>
+<p>Still 34 diodes…</p>
+<p>and only 27 pins!</p>
+<p>0 = light up</p>
+<p>1 = not light up</p>
+<p>Case 1 = two 0s so 2 segments light up</p>
+<p>Division</p>
+<p>42 / 10 = 4.2 = 4r2</p>
+<p>In C the ‘/’ operator does integer division on integers (it does floating point division on floats)</p>
+<p>42 / 10 = 4</p>
+<p>The ‘%’ operator does modulo division</p>
+<p>42 % 10 = 2</p></div></details>
+</section>
+<section class="lab" id="timing">
+<div class="steps-tag">Lecture 17</div>
+<h2>18 · Timing: oscillators, the real-time counter & seconds display</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab10/">Lab 10 · Crystal &amp; Clock</a></div>
+<div class="msg">Every clock is an <b>oscillator</b> plus a <b>counter</b>. Our board uses a 32 768 Hz quartz tuning fork and the chip’s <b>real-time counter (RTC)</b>: it counts crystal ticks in RTC_CNT and sets an <b>overflow flag</b> each time CNT passes the period register PER.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Oscillator:</b> something with two states and fast transitions, like a pendulum or paddle. A quartz tuning fork bends when you apply an electric field and then rings at a precise frequency: 32 768 Hz = 2¹⁵.</li><li><b>Counter:</b> RTC_CNT is a 16-bit counter (0–65 535). It counts prescaled crystal ticks.</li><li><b>Period and overflow:</b> when CNT reaches PER it goes back to 0 and sets the overflow bit in RTC_INTFLAGS. Your code waits for that bit and clears it by writing a 1.</li><li><b>Accurate stopwatch:</b> PER = 327 with no prescaling → one overflow every 328/32 768 s ≈ 10.0 ms. The loop shows the display (~7.5 ms), then waits for the overflow, then adds one hundredth. The crystal, not the code, sets the pace.</li><li><b>Seconds:</b> prescale ÷32 768 → 1 tick per second; PER = 59 → overflow every minute. RTC_CNT is then the seconds (0–59 = 0b0–0b111011).</li><li><b>Show seconds on 6 LEDs:</b> the LEDs are active-low, so invert: <code>PORTA_OUT = ~RTC_CNT;</code>. Keep the top bits for the colon LEDs: <code>PORTA_OUT = 0b00111111 &amp; ~RTC_CNT;</code>.</li><li><b>while loops</b> run 0 or more times (test first).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image92.jpg" alt="Clock states: two states with fast transitions."><figcaption>Clock states: two states with fast transitions.</figcaption></figure><figure><img loading="lazy" src="img/image93.jpg" alt="Real-time counter: 32 768 Hz crystal → prescaler → CNT, compared with PER → overflow."><figcaption>Real-time counter: 32 768 Hz crystal → prescaler → CNT, compared with PER → overflow.</figcaption></figure><figure><img loading="lazy" src="img/image79.jpg" alt="Stopwatch timing: the display takes ~7.5 ms per pass."><figcaption>Stopwatch timing: the display takes ~7.5 ms per pass.</figcaption></figure><figure><img loading="lazy" src="img/image145.jpg" alt="Stopwatch with the RTC: display, wait for overflow, reset flag, increment."><figcaption>Stopwatch with the RTC: display, wait for overflow, reset flag, increment.</figcaption></figure><figure><img loading="lazy" src="img/image96.jpg" alt="Seconds display: RTC set to count seconds."><figcaption>Seconds display: RTC set to count seconds.</figcaption></figure><figure><img loading="lazy" src="img/image14.jpg" alt="while/for loop structure."><figcaption>while/for loop structure.</figcaption></figure><figure><img loading="lazy" src="img/image170.jpg" alt="for-loop example."><figcaption>for-loop example.</figcaption></figure></div>
+<div class="ex"><h3>Overflow period</h3><ol><li>Prescale ÷1, PER = 327</li><li>States 0…327 = 328 ticks</li><li>T = 328 / 32 768 s</li></ol><div class="res">→ 10.0098 ms</div></div>
+<div class="ex"><h3>Seconds on LEDs</h3><ol><li>RTC_CNT = 2 = 0b000010</li><li>~RTC_CNT = 0b11111101</li><li>Only bit 1 is 0 → one LED lit</li></ol><div class="res">→ PORTA_OUT = 0b11111101</div></div>
+<div class="why"><div class="panel"><h3>Why 32 768?</h3><p>2¹⁵: fifteen divide-by-two stages give exactly 1 Hz.</p></div><div class="panel"><h3>Crystal vs internal oscillator</h3><p>Crystal: a few ppm. Internal RC oscillator: ±4% (up to ~1 hour/day).</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="timing"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>Timing</h4>
+<p>Every clock contains:</p>
+<p>An oscillator</p>
+<p>A counter - add up each cycle</p>
+<p>Two states</p>
+<p>Paddle resting on left side</p>
+<p>Paddle resting on right side</p>
+<p>Transition between states are fast</p>
+<p>Clock states</p>
+<p>Tuning fork ~32000 cycles per second (Hz)</p>
+<p>Apply electric field, tuning fork bends.</p>
+<p>Let go, it will oscillate by opening and closing</p>
+<p>CNT = count</p>
+<p>The clock will count up to a maximum of 16 bits.</p>
+<p>The overflow will reset the clock when the clock counts up to a certain period and then count again.</p>
+<p>Stopwatch</p>
+<p>Execute 0 or more times</p>
+<p>Seconds display</p>
+<p>PORTA_OUT = 0b00000000</p>
+<p>0 = used to display control coon LEDs</p>
+<p>0 = used to display seconds</p>
+<p>0 ≤ seconds ≤ 59</p>
+<p>0b0 ≤ seconds ≤ 0b111011</p>
+<p>0b000010  	o o o o o o</p>
+<p>RTC_CNT	PORTA_OUT = 0b11111101</p>
+<p>PORTA_OUT = ~ RTC_CNT;	// display seconds</p>
+<p>// display seconds and colon</p>
+<p>PORTA_OUT = 0b00111111 &amp; ~ RTC_CNT;</p></div></details>
+</section>
+<section class="lab" id="adc">
+<div class="steps-tag">Lecture 18</div>
+<h2>19 · The ADC, functions & measuring energy</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab11/">Lab 11 · ADC &amp; USB Charger</a><a href="https://cad281.github.io/ese123-lab12/">Lab 12 · USB-C &amp; Final Assembly</a></div>
+<div class="msg">The <b>analog-to-digital converter</b> turns 0 to V<sub>ref</sub> into a number 0–1023 (10 bits): <b>V = V<sub>ref</sub>·code/1023</b>. Averaging many readings beats noise. Wrapping the measurement in a C <b>function</b> lets you call it anywhere. Energy is the sum of <b>V·I·Δt</b>.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>ADC transfer curve:</b> a staircase. 0 V → 0, V<sub>ref</sub> → 1023 (0b1111111111). Step size = V<sub>ref</sub>/1023 (4.2 mV with 4.3 V).</li><li><b>Internal reference:</b> the chip makes 1.1 V from a bandgap and scales it (0.55 … 4.3 V). We use 4.3 V; it must be above the voltage you measure, so AVDD (5 V) goes through a divider first.</li><li><b>ADC block:</b> a multiplexer picks the input (ADC0_MUXPOS), you start a conversion (ADC0_COMMAND = 1) and wait until it clears, then read ADC0_RES.</li><li><b>Resolution by averaging:</b> one reading can only be 5.006 or 5.010; averaging 8 (or 64) readings gives values in between and less noise.</li><li><b>Division by powers of 2 is a shift:</b> 4288/16 = 268, which is just the binary number shifted right 4 places. (The class notes show 28, a typo.)</li><li><b>Fractions:</b> 1/8 = 0b0.001 is exact in binary; 1/10 is not, so floats have tiny rounding errors.</li><li><b>Functions:</b> <code>float measure_AVDD(void) { …; return AVDD; }</code> then <code>AV = measure_AVDD();</code>. The return type comes first; void = no arguments.</li><li><b>Energy:</b> power = V·I; energy = ∫V·I dt ≈ Σ V·I·Δt. The camera-charging plot shows high power at first, then tapering.</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image70.jpg" alt="ADC: V_in = V_ref·ADC/1023."><figcaption>ADC: V_in = V_ref·ADC/1023.</figcaption></figure><figure><img loading="lazy" src="img/image109.jpg" alt="The staircase: each step is one code."><figcaption>The staircase: each step is one code.</figcaption></figure><figure><img loading="lazy" src="img/image82.jpg" alt="Internal reference: bandgap → 1.1 V → scaled to 4.3 V."><figcaption>Internal reference: bandgap → 1.1 V → scaled to 4.3 V.</figcaption></figure><figure><img loading="lazy" src="img/image130.jpg" alt="ADC block diagram: multiplexer, ADC, result."><figcaption>ADC block diagram: multiplexer, ADC, result.</figcaption></figure><figure><img loading="lazy" src="img/image89.jpg" alt="Project schematic: AVDD measured through R6/R7."><figcaption>Project schematic: AVDD measured through R6/R7.</figcaption></figure><figure><img loading="lazy" src="img/image58.jpg" alt="Resolution: averaging 8 readings."><figcaption>Resolution: averaging 8 readings.</figcaption></figure><figure><img loading="lazy" src="img/image180.jpg" alt="measure_AVDD() function."><figcaption>measure_AVDD() function.</figcaption></figure><figure><img loading="lazy" src="img/image94.jpg" alt="measure_current() function."><figcaption>measure_current() function.</figcaption></figure><figure><img loading="lazy" src="img/image2.jpg" alt="Board in class."><figcaption>Board in class.</figcaption></figure><figure><img loading="lazy" src="img/image15.jpg" alt="Energy = ∫ voltage × current dt ≈ Σ."><figcaption>Energy = ∫ voltage × current dt ≈ Σ.</figcaption></figure><figure><img loading="lazy" src="img/image46.jpg" alt="Charging a camera: current vs time."><figcaption>Charging a camera: current vs time.</figcaption></figure><figure><img loading="lazy" src="img/image108.jpg" alt="Charge current and accumulated energy."><figcaption>Charge current and accumulated energy.</figcaption></figure></div>
+<div class="ex"><h3>ADC code</h3><ol><li>V_in = 2.446 V, V_ref = 4.3 V</li><li>code = 2.446/4.3 × 1023 = 581.9</li></ol><div class="res">→ 582</div></div>
+<div class="ex"><h3>Energy in one loop</h3><ol><li>AVDD = 5.065 V, I = 1.076 A → P = 5.450 W</li><li>Δt = 0.666 s</li><li>E = 5.450 × 0.666</li></ol><div class="res">→ 3.63 J</div></div>
+<div class="why"><div class="panel"><h3>Function anatomy</h3><p>return-type name(arguments) { body; return value; }</p></div><div class="panel"><h3>Exam pattern</h3><p>code ↔ voltage with 1023 and V_ref; MUXPOS selects the input.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="adc"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>ADC (analog digital converter)</p>
+<p>Internal reference</p>
+<p>ADC</p>
+<p>Resolution</p>
+<p>Division</p>
+<p>5720 / 10 = 572</p>
+<p>129300 / 100 = 1293</p>
+<p>4288 / 16 = 28	1 0000 1100 00002 / 10002 = 1 0000 11002</p>
+<p>Functions</p>
+<p>Float AV:</p>
+<p>AV = measure AVDD();</p>
+<p>⅛ = 0b001 = N / M = N / 23</p>
+<p>1/10 = 1 / 2•5  can’t represent by binary</p>
+<p>Assembly Language</p>
+<p>1 1 8 0 0</p>
+<p>4 7 5 0</p>
+<p>B2 B1</p>
+<h4>Energy</h4>
+<p>voltage =</p>
+<p>current =</p>
+<p>power = 	energy = ∫voltage x current dt</p>
+<p>energy  ∑ voltage • current • ∆t</p>
+<p>Camera</p></div></details>
+</section>
+<section class="lab" id="usb">
+<div class="steps-tag">Lecture 19–20</div>
+<h2>20 · USB, USB-C charging, do/while, XOR & the complete code</h2>
+<div class="labchips"><span class="small">Used in:</span><a href="https://cad281.github.io/ese123-lab12/">Lab 12 · USB-C &amp; Final Assembly</a><a href="https://cad281.github.io/ese123-lab11/">Lab 11 · ADC &amp; USB Charger</a></div>
+<div class="msg">USB grew from data cables to power delivery. A <b>USB-C</b> port must not apply power until it knows a device is attached: it reads the <b>CC</b> lines. The final project uses a <b>do/while</b> loop to wait, <b>XOR</b> to toggle a pin, and combines Labs 10–12 into one program.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>History:</b> Centronics printers sent 8 bits at once over 25 wires; serial cables had 9 wires but used ~3 (and not always the same 3). USB standardised data and power.</li><li><b>USB-C is reversible and symmetric</b>, so a port doesn’t know if it’s a charger or a device, or which way the cable is plugged. A 48 V USB-PD supply plugged into something that expects 5 V (like the ESE 123 clock) can burn it.</li><li><b>CC detection:</b> the charger pulls CC1/CC2 up (our board: 22 kΩ → advertises 1.5 A). A device pulls one down with 5.1 kΩ (Rd) → ~0.94 V. An active cable puts 1 kΩ (Ra) on the other line → ~0.2 V. Open = 5 V. Power is enabled only when a CC line reads in the Rd window.</li><li><b>Older dedicated chargers</b> signalled by shorting D+ to D− (< 200 Ω).</li><li><b>Connector sequence:</b> exclude objects → connect shield/ground → power → data (that’s why some pins are longer).</li><li><b>Battery life</b> depends on charge cycles, temperature, state of charge, time at full charge and deep discharges. Worst: hot and full. Chargers lose energy as heat at every conversion stage (~90% each).</li><li><b>do/while:</b> <code>do { statements } while (condition);</code> runs at least once, then repeats while the condition is true. In C, false = 0, true = anything else.</li><li><b>XOR toggles bits:</b> 0b11000101 ^ 0b00001000 = 0b11001101. <code>PORTE_OUT ^= 0b00001000;</code> flips PE3 each time.</li><li><b>Complete code</b> combines: USB power and energy (Lab 11), USB-C power control (Lab 12), accurate clock and time setting (Lab 10), plus an alarm, self-test, better charge termination, more seconds display modes, a self-correcting crystal, and tolerance to short power cuts (the <b>supercap</b>).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image90.jpg" alt="USB charger specification: D+ shorted to D− = dedicated charging port."><figcaption>USB charger specification: D+ shorted to D− = dedicated charging port.</figcaption></figure><figure><img loading="lazy" src="img/image139.jpg" alt="USB-C charging: Rp pull-ups on the charger, Rd pull-down in the device."><figcaption>USB-C charging: Rp pull-ups on the charger, Rd pull-down in the device.</figcaption></figure><figure><img loading="lazy" src="img/image123.jpg" alt="USB-C pin list and mating sequence."><figcaption>USB-C pin list and mating sequence.</figcaption></figure><figure><img loading="lazy" src="img/image74.jpg" alt="USB-C receptacle pin-out (it’s symmetric)."><figcaption>USB-C receptacle pin-out (it’s symmetric).</figcaption></figure><figure><img loading="lazy" src="img/image183.jpg" alt="USB power levels from 2.5 W to 240 W."><figcaption>USB power levels from 2.5 W to 240 W.</figcaption></figure><figure><img loading="lazy" src="img/image182.jpg" alt="Energy loss along the charging chain."><figcaption>Energy loss along the charging chain.</figcaption></figure><figure><img loading="lazy" src="img/image33.jpg" alt="do/while: the statement executes at least once."><figcaption>do/while: the statement executes at least once.</figcaption></figure><figure><img loading="lazy" src="img/image31.jpg" alt="Flowchart: measure CC1/CC2 until a device is found."><figcaption>Flowchart: measure CC1/CC2 until a device is found.</figcaption></figure><figure><img loading="lazy" src="img/image27.jpg" alt="Loop: turn on USB, measure, accumulate energy, check CC."><figcaption>Loop: turn on USB, measure, accumulate energy, check CC.</figcaption></figure><figure><img loading="lazy" src="img/image41.jpg" alt="Complete code excerpt: supercap / power-loss handling."><figcaption>Complete code excerpt: supercap / power-loss handling.</figcaption></figure></div>
+<div class="ex"><h3>CC voltage with a device</h3><ol><li>Pull-up 22 kΩ to 5 V, device 5.1 kΩ to ground</li><li>V = 5 × 5.1/(22 + 5.1)</li></ol><div class="res">→ 0.94 V → device present</div></div>
+<div class="ex"><h3>XOR toggle</h3><ol><li>PORTE_OUT = 0b11000101</li><li>^ 0b00001000</li><li>= 0b11001101 (bit 3 flipped)</li></ol><div class="res">→ Do it again → back to 0b11000101</div></div>
+<div class="why"><div class="panel"><h3>When is charging allowed?</h3><p>One CC line in the Rd window (~0.7–1.31 V on our board), the other open or Ra.</p></div><div class="panel"><h3>Supercap</h3><p>Keeps the clock running through brief power interruptions. Long lead = +.</p></div></div>
+<h3>Check yourself · 4 questions</h3><div class="xq" data-set="usb"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><h4>USB</h4>
+<p>Centronics parallel printer</p>
+<p>Transmitted 8 bits at a time</p>
+<p>25 wires in cable</p>
+<p>Serial Cable</p>
+<p>9 wires</p>
+<p>Mostly used only 3</p>
+<p>But not always the same ones</p>
+<p>Power can only go one way</p>
+<p>USB C danger</p>
+<p>Computer power supply → (48 volts) → laptop computer</p>
+<p>Computer power supply → (48 volts) → ESE 123 clocks (burn)</p>
+<p>USB-C charging</p>
+<p>iPhone 4</p>
+<p>energy loss</p>
+<p>MagSafe (Qi) charging</p>
+<p>Factors in battery life</p>
+<p>Number of charge cycles</p>
+<p>Temperature</p>
+<p>storage</p>
+<p>charge</p>
+<p>discharge</p>
+<p>State of charge</p>
+<p>Time at full charge</p>
+<p>Number of deep discharge cycles</p>
+<p>worst: high temperature and full charge</p>
+<p>USB Charger Specification:</p>
+<p>Connector sequence:</p>
+<p>exclude objects</p>
+<p>Connect shield (ground)</p>
+<p>Connect power</p>
+<p>Connect data</p>
+<h4>USB Power</h4>
+<p>do/while</p>
+<p>do program_statement</p>
+<p>while (loop_expression);</p>
+<p>Program statement executes at least once.</p>
+<p>false = 0</p>
+<p>true is anything else</p>
+<p>&amp;&amp; = logic operation NOT bit</p>
+<h4>Logical Operations: XOR</h4>
+<p>Read PORTE	0b11000101</p>
+<p>a constant	0b00001000</p>
+<p>Bitwise XOR	0b11001101</p>
+<p>to change (toggle) a bit: 	PORTE_OUT = PORTE_OUT ^ 0b00001000;</p>
+<p>PORTE_OUT ^= 0b00001000;</p>
+<p>In</p>
+<h4>Complete code</h4>
+<p>Combines the last few labs:</p>
+<p>Measure USB power and energy (lab 11)</p>
+<p>USB - C power control (lab 12)</p>
+<p>Accurate clock (lab 10)</p>
+<p>Time setting</p>
+<p>And adds some stuff we didn&#x27;t have time for</p>
+<p>Alarm function</p>
+<p>Self-test</p>
+<p>More robust charge termination scheme</p>
+<p>Additional seconds display modes</p>
+<p>Self-correcting quartz oscillator</p>
+<p>Tolerance for brief power interruptions</p>
+<h4>Supercap</h4>
+<p>qavdd holds the last measurement of the voltage</p>
+<p>Slope of the roof =</p>
+<p>E (energy) =</p>
+<p>V (voltage) = ∫E ds</p></div></details>
+</section>
+<section class="lab" id="plasma">
+<div class="steps-tag">Last lecture</div>
+<h2>21 · Extra: electric fields in gases & plasma</h2>
+
+<div class="msg">When the electric field is strong enough, a gas stops being an insulator. Fields pull nuclei and electrons apart; collisions knock more electrons free, and the gas becomes a <b>plasma</b>: an ionised, conducting gas.</div>
+<h3>Step by step</h3><ol class="steps"><li><b>Electric field and voltage:</b> E = ΔV/d. The field is the slope of the “voltage roof”, and V = ∫E·ds.</li><li><b>Gas atoms</b> have a positive nucleus and negative electrons. In a field, the nucleus is pulled toward the negative side and electrons toward the positive side.</li><li><b>Avalanche:</b> fast electrons collide with atoms and knock out more electrons, releasing a lot of energy (light and heat).</li><li><b>Plasma applications:</b> neon and fluorescent lights, plasma etching for chips, arcs in switches (a problem the arc-fault breaker detects).</li></ol>
+<h3>Slides from class</h3><p class="small">Click a slide to enlarge it.</p><div class="figs"><figure><img loading="lazy" src="img/image141.jpg" alt="Gas atoms between charged plates."><figcaption>Gas atoms between charged plates.</figcaption></figure><figure><img loading="lazy" src="img/image118.jpg" alt="Switch opening: the electric field across the gap E = ΔV/d."><figcaption>Switch opening: the electric field across the gap E = ΔV/d.</figcaption></figure></div>
+<div class="why"><div class="panel"><h3>Why switches arc</h3><p>When contacts open, the gap is tiny, so E = V/d is huge and the air can break down.</p></div></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="plasma"></div>
+<details class="raw"><summary>Original class notes for this lecture (as written)</summary><div class="rawtxt"><p>Gas Atoms</p>
+<p>Positively charged nucleus</p>
+<p>Negatively charged electrons</p>
+<p>Nucleus attracted to the negative electric field.</p>
+<p>Electrons attracted to the positive electric field.</p>
+<p>If one atom collides with another, the atoms will break.</p>
+<p>Nucleus stick on the negative electric field.</p>
+<p>Electrons stick on the positive electric field.</p>
+<p>This creates a lot of energy.</p>
+<p>Plasma Applications</p>
+<p>Plasma - electrically charged gas (ionized gas)</p>
+<p>Switch</p>
+<p>E =  =</p></div></details>
+</section>
+</div>
+<script>
+/* xq quiz: xqRender(hostEl, items, storageKey). item = {src, q, img?, opts?, multi?, c?, a, e} (HTML allowed) */
+(function(){
+  const store=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const num=s=>{const m=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').match(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?(?![0-9A-Za-z.×(])/i);return m?parseFloat(m[0].replace('−','-')):null};
+  const unit=s=>{const t=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').replace(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?\s*/i,'');const u=t.split(/[\s(·,;]/)[0];return u&&u.length<6?u:''};
+  function render(host,items,key){
+    if(!host||!items||!items.length)return;
+    const st=store(key);
+    host.innerHTML=`<div class="xq-bar"><span class="xq-score"></span><span class="xq-meter"><i></i></span><button type="button" class="xq-reset">Start over</button></div><ol class="xq-list"></ol>`;
+    const ol=host.querySelector('ol'),sc=host.querySelector('.xq-score'),bar=host.querySelector('.xq-meter i');
+    const upd=()=>{const ok=Object.values(st).filter(v=>v===1).length;sc.textContent=`${ok} of ${items.length} correct`;bar.style.width=(100*ok/items.length)+'%';save(key,st)};
+    items.forEach((it,i)=>{
+      const id=it.id||String(i);const li=document.createElement('li');
+      const isNum=!it.opts&&num(it.a)!==null&&!it.noinput;
+      li.innerHTML=`<div class="xq-src">${it.src||''}</div><div class="xq-q">${it.q}${it.img?`<img loading="lazy" src="${it.img}" alt="Figure for this question">`:''}</div>`+
+        (it.opts?`<div class="xq-opts">${it.opts.map((o,k)=>`<label><input type="${it.multi?'checkbox':'radio'}" name="xq-${key}-${i}" value="${k}"><span>${o}</span></label>`).join('')}</div>`:'')+
+        `<div class="xq-row">${isNum?`<input type="text" inputmode="decimal" aria-label="Your answer" placeholder="${unit(it.a)?'answer in '+unit(it.a):'your answer'}">`:''}${(it.opts||isNum)?`<button type="button" class="xq-check">Check</button>`:''}<button type="button" class="xq-show">Show answer</button><span class="xq-fb" aria-live="polite"></span></div>`+
+        `<div class="xq-ans"><b class="xq-a">${it.a}</b><div class="xq-e">${it.e||''}</div>${(!it.opts&&!isNum)?`<div class="xq-self"><span class="small">Did you get it?</span><button type="button" data-v="1">Yes, I got it</button><button type="button" data-v="0">Not yet</button></div>`:''}</div>`;
+      ol.appendChild(li);
+      const ans=li.querySelector('.xq-ans'),fb=li.querySelector('.xq-fb');
+      const mark=v=>{st[id]=v;li.classList.toggle('ok',v===1);li.classList.toggle('no',v===0);upd()};
+      if(st[id]===1)li.classList.add('ok');else if(st[id]===0)li.classList.add('no');
+      li.querySelector('.xq-show').onclick=()=>ans.classList.toggle('show');
+      li.querySelectorAll('.xq-self button').forEach(b=>b.onclick=()=>mark(+b.dataset.v));
+      const chk=li.querySelector('.xq-check');
+      if(chk)chk.onclick=()=>{
+        if(it.opts){
+          const sel=[...li.querySelectorAll('input:checked')].map(x=>+x.value).sort().join(',');
+          if(!sel){fb.textContent='Pick an answer first.';fb.className='xq-fb';return}
+          const good=sel===[...it.c].sort().join(',');
+          li.querySelectorAll('.xq-opts label').forEach((l,k)=>{l.classList.toggle('right',it.c.includes(k));l.classList.toggle('wrong',!it.c.includes(k)&&l.querySelector('input').checked)});
+          fb.textContent=good?'✓ Correct':'✗ Not quite: see the green answer'+(it.multi?'s':'');fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }else{
+          const v=num(li.querySelector('input').value),t=num(it.a);
+          if(v===null){fb.textContent='Type a number first.';fb.className='xq-fb';return}
+          const good=Math.abs(v-t)<=Math.max(Math.abs(t)*0.015,1e-9);
+          fb.textContent=good?'✓ Correct':'✗ Not quite';fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }
+      };
+    });
+    host.querySelector('.xq-reset').onclick=()=>{for(const k in st)delete st[k];ol.querySelectorAll('li').forEach(l=>{l.classList.remove('ok','no');l.querySelector('.xq-ans').classList.remove('show');l.querySelector('.xq-fb').textContent='';l.querySelectorAll('input').forEach(x=>{x.checked=false;if(x.type==='text')x.value=''});l.querySelectorAll('label').forEach(x=>x.classList.remove('right','wrong'))});upd()};
+    upd();
+  }
+  window.xqRender=render;
+  /* click-to-zoom for lecture figures */
+  document.addEventListener('click',e=>{const img=e.target.closest('.figs img');if(!img)return;let d=document.querySelector('dialog.zoom');
+    if(!d){d=document.createElement('dialog');d.className='zoom';d.innerHTML='<img alt=""><p></p>';d.onclick=()=>d.close();document.body.appendChild(d)}
+    d.querySelector('img').src=img.src;d.querySelector('img').alt=img.alt;d.querySelector('p').textContent=img.alt;d.showModal()});
+})();
+
+const LQ={"intro": [{"id": "intro0", "src": "Units, forces, voltage, current & power", "q": "One volt equals…", "opts": ["one joule per second", "one joule per coulomb", "one coulomb per second", "one watt per ampere per second"], "c": [1], "a": "one joule per coulomb", "e": "Voltage is work (energy) per unit charge: 1 V = 1 J/C."}, {"id": "intro1", "src": "Units, forces, voltage, current & power", "q": "A device draws 0.5 A from a 12 V supply. What power does it use?", "opts": ["24 W", "6 W", "12.5 W", "0.04 W"], "c": [1], "a": "6 W", "e": "P = V·I = 12 × 0.5 = 6 W."}, {"id": "intro2", "src": "Units, forces, voltage, current & power", "q": "Which force is the basis of all electrical engineering?", "opts": ["Gravitational", "Strong", "Weak", "Electromagnetic"], "c": [3], "a": "Electromagnetic", "e": "The electromagnetic force acts between charges; circuits, radio and computers all rely on it."}, {"id": "intro3", "src": "Units, forces, voltage, current & power", "q": "A phone charger delivers 5 W for 1 hour. How much energy is that?", "opts": ["5 J", "300 J", "18 000 J", "3 600 J"], "c": [2], "a": "18 000 J", "e": "E = P·t = 5 W × 3600 s = 18 000 J (18 kJ = 5 Wh)."}], "ground": [{"id": "ground0", "src": "Prefixes, ground & current direction", "q": "How many ohms is 47 kΩ?", "opts": ["4 700", "47 000", "470 000", "0.047"], "c": [1], "a": "47 000", "e": "k = 10³, so 47 × 1000 = 47 000 Ω."}, {"id": "ground1", "src": "Prefixes, ground & current direction", "q": "Point A is +3 V relative to ground and point B is −2 V relative to ground. What is the voltage of A relative to B?", "opts": ["+1 V", "+5 V", "−5 V", "−1 V"], "c": [1], "a": "+5 V", "e": "V_AB = V_A − V_B = 3 − (−2) = 5 V."}, {"id": "ground2", "src": "Prefixes, ground & current direction", "q": "Conventional current flows…", "opts": ["in the direction electrons move", "opposite to the direction electrons move", "only in AC circuits", "from − to + outside a battery"], "c": [1], "a": "opposite to the direction electrons move", "e": "Conventional current is defined for positive charges, so it points opposite to electron motion."}, {"id": "ground3", "src": "Prefixes, ground & current direction", "q": "Why is the ground pin of a plug longer than the others?", "opts": ["It carries more current", "It connects first and disconnects last, for safety", "It is easier to manufacture", "It sets the 120 V"], "c": [1], "a": "It connects first and disconnects last, for safety", "e": "The metal case is grounded before power arrives and stays grounded until power is gone."}], "ohm": [{"id": "ohm0", "src": "Ohm’s law, sign conventions & resistor power", "q": "An I–V plot (I on y, V on x) has slope 0.02 A/V. What is R?", "opts": ["0.02 Ω", "20 Ω", "50 Ω", "500 Ω"], "c": [2], "a": "50 Ω", "e": "Slope = 1/R → R = 1/0.02 = 50 Ω."}, {"id": "ohm1", "src": "Ohm’s law, sign conventions & resistor power", "q": "Ohm’s law V = IR uses which sign convention?", "opts": ["Active", "Passive", "Either, it doesn’t matter", "Neither"], "c": [1], "a": "Passive", "e": "Current enters the + terminal of the resistor: the passive sign convention."}, {"id": "ohm2", "src": "Ohm’s law, sign conventions & resistor power", "q": "A 100 Ω resistor has 3 V across it. How much power does it dissipate?", "opts": ["0.03 W", "0.09 W", "0.3 W", "300 W"], "c": [1], "a": "0.09 W", "e": "P = V²/R = 9/100 = 0.09 W = 90 mW."}, {"id": "ohm3", "src": "Ohm’s law, sign conventions & resistor power", "q": "Which component does NOT obey Ohm’s law?", "opts": ["A 1 kΩ resistor", "A 10 Ω power resistor", "An LED", "A 2 MΩ resistor"], "c": [2], "a": "An LED", "e": "An LED’s I–V curve is not a straight line, so there is no single R."}], "rating": [{"id": "rating0", "src": "Colour code, power rating, derating & standard values", "q": "Bands: red, red, orange, gold. Value?", "opts": ["223 Ω", "2.2 kΩ ±5%", "22 kΩ ±5%", "220 kΩ ±10%"], "c": [2], "a": "22 kΩ ±5%", "e": "2, 2, ×10³ = 22 000 Ω; gold = ±5%."}, {"id": "rating1", "src": "Colour code, power rating, derating & standard values", "q": "Maximum safe voltage across a ¼ W, 400 Ω resistor?", "opts": ["10 V", "100 V", "1.6 V", "20 V"], "c": [0], "a": "10 V", "e": "V = √(P·R) = √(0.25 × 400) = √100 = 10 V."}, {"id": "rating2", "src": "Colour code, power rating, derating & standard values", "q": "Derate a 1 W, 100 Ω resistor by 2. Maximum current?", "opts": ["100 mA", "70.7 mA", "50 mA", "10 mA"], "c": [1], "a": "70.7 mA", "e": "P = 0.5 W; I = √(0.5/100) = 0.0707 A."}, {"id": "rating3", "src": "Colour code, power rating, derating & standard values", "q": "Why are standard resistor values spaced by about 1.22× for ±10% parts?", "opts": ["Marketing", "So the tolerance ranges of neighbouring values just touch", "Because of the colour code", "Because 1.22 is the square root of 1.5"], "c": [1], "a": "So the tolerance ranges of neighbouring values just touch", "e": "1.1·R₀ = 0.9·R₁ → R₁/R₀ = 1.222, so every resistance is covered by some part."}], "sources": [{"id": "sources0", "src": "Real sources: constant voltage / constant current", "q": "Supply set to 5 V, 20 mA. You connect 100 Ω. What does it do?", "opts": ["CV: 5 V, 50 mA", "CC: 20 mA, 2 V", "CC: 20 mA, 5 V", "Shuts down"], "c": [1], "a": "CC: 20 mA, 2 V", "e": "CV would need 50 mA > 20 mA, so it goes to CC: V = 0.02 × 100 = 2 V."}, {"id": "sources1", "src": "Real sources: constant voltage / constant current", "q": "Supply set to 10 V, 1 A. You connect 50 Ω. Mode?", "opts": ["CV mode, 0.2 A", "CC mode, 1 A", "CC mode, 0.2 A", "CV mode, 1 A"], "c": [0], "a": "CV mode, 0.2 A", "e": "I = 10/50 = 0.2 A < 1 A, so it stays in CV."}, {"id": "sources2", "src": "Real sources: constant voltage / constant current", "q": "Supply set to 12 V and 0.5 A. Which resistance draws the most power?", "opts": ["6 Ω", "24 Ω", "48 Ω", "2.4 Ω"], "c": [1], "a": "24 Ω", "e": "Both limits together: R = 12/0.5 = 24 Ω, P = 6 W."}, {"id": "sources3", "src": "Real sources: constant voltage / constant current", "q": "Lowering the load resistance tends to push the supply into…", "opts": ["CV mode", "CC mode", "Neither", "It depends on colour"], "c": [1], "a": "CC mode", "e": "Lower R → more current → hits the current limit → CC."}], "kvl": [{"id": "kvl0", "src": "Lumped circuits & Kirchhoff’s voltage law", "q": "Two sources, 3 V and 6 V, are in series with the same polarity. Total?", "opts": ["3 V", "9 V", "18 V", "2 V"], "c": [1], "a": "9 V", "e": "Same polarity → they add: 9 V."}, {"id": "kvl1", "src": "Lumped circuits & Kirchhoff’s voltage law", "q": "A 12 V source drives two resistors in series. One has 7 V across it. The other has…", "opts": ["12 V", "19 V", "5 V", "7 V"], "c": [2], "a": "5 V", "e": "KVL: 12 = 7 + V₂ → V₂ = 5 V."}, {"id": "kvl2", "src": "Lumped circuits & Kirchhoff’s voltage law", "q": "KVL is valid for…", "opts": ["instantaneous voltages", "rms voltages always", "only DC", "only resistors"], "c": [0], "a": "instantaneous voltages", "e": "KVL holds moment by moment. Adding rms values of AC sources generally gives the wrong answer."}, {"id": "kvl3", "src": "Lumped circuits & Kirchhoff’s voltage law", "q": "In the lumped-circuit model, the voltage across an ideal wire is…", "opts": ["the source voltage", "0 V", "half the source", "depends on length"], "c": [1], "a": "0 V", "e": "Ideal wires have zero resistance, so zero voltage."}], "kcl": [{"id": "kcl0", "src": "KCL, series & parallel, voltage divider", "q": "10 kΩ in series with 15 kΩ, all in parallel with 22 kΩ. R_eq?", "opts": ["47 kΩ", "11.7 kΩ", "25 kΩ", "6.6 kΩ"], "c": [1], "a": "11.7 kΩ", "e": "25 k ‖ 22 k = 25×22/47 = 11.70 kΩ."}, {"id": "kcl1", "src": "KCL, series & parallel, voltage divider", "q": "A divider has R₁ = 3 kΩ (top), R₂ = 1 kΩ (bottom) and V_in = 8 V. V_out?", "opts": ["6 V", "2 V", "2.67 V", "4 V"], "c": [1], "a": "2 V", "e": "8 × 1/(3+1) = 2 V."}, {"id": "kcl2", "src": "KCL, series & parallel, voltage divider", "q": "Into a node: 5 mA, 2 mA. Out: 4 mA and I. I = ?", "opts": ["11 mA", "3 mA", "1 mA", "7 mA"], "c": [1], "a": "3 mA", "e": "5 + 2 = 4 + I → I = 3 mA."}, {"id": "kcl3", "src": "KCL, series & parallel, voltage divider", "q": "Which is true for parallel components?", "opts": ["Same current", "Same voltage", "Resistances add", "Voltages add"], "c": [1], "a": "Same voltage", "e": "Parallel parts share the same two nodes, so the same voltage."}], "meters": [{"id": "meters0", "src": "Voltmeters, ammeters, ohmmeters & the DMM", "q": "An ideal voltmeter has input resistance…", "opts": ["0 Ω", "50 Ω", "10 MΩ", "infinite"], "c": [3], "a": "infinite", "e": "Zero power with nonzero V means zero current, so R_in → ∞. (Real DMMs: ~10 MΩ.)"}, {"id": "meters1", "src": "Voltmeters, ammeters, ohmmeters & the DMM", "q": "How is an ammeter connected?", "opts": ["In parallel with the part", "In series with the part", "Across the supply", "Either way"], "c": [1], "a": "In series with the part", "e": "It replaces a wire in the path of the current."}, {"id": "meters2", "src": "Voltmeters, ammeters, ohmmeters & the DMM", "q": "Two 10 MΩ resistors divide 10 V. What does a 10 MΩ DMM read across the bottom one?", "opts": ["5 V", "3.33 V", "10 V", "6.67 V"], "c": [1], "a": "3.33 V", "e": "Bottom becomes 10 M ‖ 10 M = 5 MΩ; 10 × 5/(10 + 5) = 3.33 V."}, {"id": "meters3", "src": "Voltmeters, ammeters, ohmmeters & the DMM", "q": "Why use the 4-wire ohms method?", "opts": ["To measure AC", "To remove the test-lead resistance from small readings", "To measure current", "It is faster"], "c": [1], "a": "To remove the test-lead resistance from small readings", "e": "Separate sense leads measure the voltage right at the resistor, so lead resistance doesn’t add."}], "circuits": [{"id": "circuits0", "src": "Circuit practice & SPICE simulation", "q": "Which SPICE analysis puts frequency on the x-axis?", "opts": [".op", ".dc", ".ac", ".tran"], "c": [2], "a": ".ac", "e": ".ac sweeps frequency."}, {"id": "circuits1", "src": "Circuit practice & SPICE simulation", "q": "In SPICE, the value 1M means…", "opts": ["1 mega", "1 milli", "1 micro", "an error"], "c": [1], "a": "1 milli", "e": "SPICE is case-insensitive; M = milli. Use 1Meg for 10⁶."}, {"id": "circuits2", "src": "Circuit practice & SPICE simulation", "q": "A 12 V source drives 2 kΩ in series with (6 kΩ ‖ 3 kΩ). Current?", "opts": ["3 mA", "1.09 mA", "6 mA", "1.33 mA"], "c": [0], "a": "3 mA", "e": "6‖3 = 2 kΩ; total 4 kΩ; I = 12/4 k = 3 mA."}, {"id": "circuits3", "src": "Circuit practice & SPICE simulation", "q": "Same circuit: voltage across the 6 kΩ ‖ 3 kΩ pair?", "opts": ["6 V", "4 V", "8 V", "3 V"], "c": [0], "a": "6 V", "e": "3 mA × 2 kΩ = 6 V."}], "signals": [{"id": "signals0", "src": "Signals: DC, periodic waves & RMS", "q": "A sine has 10 V peak. RMS?", "opts": ["10 V", "7.07 V", "14.1 V", "5 V"], "c": [1], "a": "7.07 V", "e": "10/√2 = 7.07 V."}, {"id": "signals1", "src": "Signals: DC, periodic waves & RMS", "q": "Period 2 ms. Frequency?", "opts": ["2 kHz", "500 Hz", "0.5 Hz", "50 Hz"], "c": [1], "a": "500 Hz", "e": "f = 1/T = 1/0.002 = 500 Hz."}, {"id": "signals2", "src": "Signals: DC, periodic waves & RMS", "q": "A 0-to-4 V rectangular wave is high 1/4 of the time. RMS?", "opts": ["1 V", "2 V", "4 V", "2.83 V"], "c": [1], "a": "2 V", "e": "√0.25 × 4 = 2 V."}, {"id": "signals3", "src": "Signals: DC, periodic waves & RMS", "q": "Angular frequency of a 1 kHz sine?", "opts": ["1000 rad/s", "6283 rad/s", "159 rad/s", "3142 rad/s"], "c": [1], "a": "6283 rad/s", "e": "ω = 2πf = 6283 rad/s."}], "scope": [{"id": "scope0", "src": "Oscilloscope, probe grounding, triggering & the function generator", "q": "You set the generator to 2 Vpp and connect a 10 kΩ load. Roughly what do you measure?", "opts": ["1 Vpp", "2 Vpp", "4 Vpp", "0 Vpp"], "c": [2], "a": "4 Vpp", "e": "V_s = 4 Vpp internally; almost all of it appears across 10 kΩ."}, {"id": "scope1", "src": "Oscilloscope, probe grounding, triggering & the function generator", "q": "Where must the scope probe’s ground clip go?", "opts": ["Any node", "The circuit’s ground", "The positive supply", "Nowhere"], "c": [1], "a": "The circuit’s ground", "e": "It is connected to earth; anywhere else creates a short through the scope."}, {"id": "scope2", "src": "Oscilloscope, probe grounding, triggering & the function generator", "q": "What does the trigger level do?", "opts": ["Sets volts/div", "Picks the point where each sweep starts, so the trace is stable", "Changes the frequency", "Turns on the probe"], "c": [1], "a": "Picks the point where each sweep starts, so the trace is stable", "e": "Every sweep starts at the same voltage and slope."}, {"id": "scope3", "src": "Oscilloscope, probe grounding, triggering & the function generator", "q": "A wave spans 4 divisions at 0.5 ms/div per cycle. Frequency?", "opts": ["2 kHz", "500 Hz", "250 Hz", "4 kHz"], "c": [1], "a": "500 Hz", "e": "T = 2 ms → f = 500 Hz."}], "cap": [{"id": "cap0", "src": "Capacitors", "q": "A capacitor in a DC circuit, after a long time, behaves like…", "opts": ["a short circuit", "an open circuit", "a resistor", "a battery that keeps charging"], "c": [1], "a": "an open circuit", "e": "dv/dt = 0 → i = 0."}, {"id": "cap1", "src": "Capacitors", "q": "Doubling the plate area of a parallel-plate capacitor…", "opts": ["halves C", "doubles C", "doesn’t change C", "quadruples C"], "c": [1], "a": "doubles C", "e": "C = εA/d is proportional to A."}, {"id": "cap2", "src": "Capacitors", "q": "Units of capacitance?", "opts": ["Henry", "Farad = coulomb/volt", "Ohm", "Siemens"], "c": [1], "a": "Farad = coulomb/volt", "e": "C = q/v → C/V = F."}, {"id": "cap3", "src": "Capacitors", "q": "As frequency increases, the current through a capacitor (same voltage amplitude)…", "opts": ["decreases", "stays the same", "increases", "becomes zero"], "c": [2], "a": "increases", "e": "i = Cω cos(ωt): amplitude ∝ ω."}], "opamp": [{"id": "opamp0", "src": "Op amps: VCVS, inverting, non-inverting, transimpedance", "q": "Inverting amp: R_IN = 2 kΩ, R_F = 20 kΩ, V_in = 0.3 V. V_out?", "opts": ["3 V", "−3 V", "3.3 V", "−0.3 V"], "c": [1], "a": "−3 V", "e": "Gain −10 → −3 V."}, {"id": "opamp1", "src": "Op amps: VCVS, inverting, non-inverting, transimpedance", "q": "Non-inverting amp with R₁ = 30 kΩ (feedback) and R₂ = 10 kΩ. Gain?", "opts": ["3", "4", "−3", "0.25"], "c": [1], "a": "4", "e": "1 + 30/10 = 4."}, {"id": "opamp2", "src": "Op amps: VCVS, inverting, non-inverting, transimpedance", "q": "A transimpedance amplifier has Z = 2.281 Ω. Input 0.8 A. Output?", "opts": ["0.35 V", "1.82 V", "2.28 V", "0.8 V"], "c": [1], "a": "1.82 V", "e": "V = Z·I = 2.281 × 0.8 = 1.825 V."}, {"id": "opamp3", "src": "Op amps: VCVS, inverting, non-inverting, transimpedance", "q": "With negative feedback in the linear region…", "opts": ["V₊ ≫ V₋", "V₊ = V₋ and no input current", "the output is always 0", "the gain is µ"], "c": [1], "a": "V₊ = V₋ and no input current", "e": "The huge gain forces the input difference to ~0."}], "numbers": [{"id": "numbers0", "src": "Analog vs digital & number systems", "q": "0b00101101 in decimal?", "opts": ["45", "37", "90", "29"], "c": [0], "a": "45", "e": "32 + 8 + 4 + 1 = 45."}, {"id": "numbers1", "src": "Analog vs digital & number systems", "q": "Decimal 200 in hex?", "opts": ["0xC8", "0xD0", "0x8C", "0xC0"], "c": [0], "a": "0xC8", "e": "200 = 12×16 + 8 → C8."}, {"id": "numbers2", "src": "Analog vs digital & number systems", "q": "0x3F in binary?", "opts": ["0b00111111", "0b00110101", "0b11110011", "0b00011111"], "c": [0], "a": "0b00111111", "e": "3 = 0011, F = 1111."}, {"id": "numbers3", "src": "Analog vs digital & number systems", "q": "Largest number in 10 bits?", "opts": ["1000", "1023", "1024", "511"], "c": [1], "a": "1023", "e": "2¹⁰ − 1 = 1023 (that’s why the ADC tops out at 1023)."}], "mcu": [{"id": "mcu0", "src": "Microcontrollers, the ALU & assembly language", "q": "What does `cpi r16, 11` followed by `breq done` do?", "opts": ["Adds 11 to r16", "Jumps to done if r16 equals 11", "Loads 11 into r16", "Always jumps"], "c": [1], "a": "Jumps to done if r16 equals 11", "e": "cpi compares; breq branches if the result was zero (equal)."}, {"id": "mcu1", "src": "Microcontrollers, the ALU & assembly language", "q": "8-bit addition 200 + 100. What is in the register?", "opts": ["300", "44, with carry set", "255", "0"], "c": [1], "a": "44, with carry set", "e": "300 − 256 = 44; the carry flag records the overflow."}, {"id": "mcu2", "src": "Microcontrollers, the ALU & assembly language", "q": "Which is stored in the flash memory of your microcontroller?", "opts": ["The program", "Register values", "The ADC reading", "The display brightness"], "c": [0], "a": "The program", "e": "Flash is non-volatile program memory."}, {"id": "mcu3", "src": "Microcontrollers, the ALU & assembly language", "q": "Assembly language is…", "opts": ["the same as C", "a human-readable form of the machine instructions", "only for PCs", "interpreted at run time"], "c": [1], "a": "a human-readable form of the machine instructions", "e": "Each line maps to one machine instruction."}], "ports": [{"id": "ports0", "src": "Ports & C, Morse, LED drivers, ESD & electrical safety", "q": "PORTA_DIR = 0b00001111. Which pins are outputs?", "opts": ["PA4–PA7", "PA0–PA3", "All", "None"], "c": [1], "a": "PA0–PA3", "e": "Bits 0–3 are 1 → PA0–PA3 are outputs."}, {"id": "ports1", "src": "Ports & C, Morse, LED drivers, ESD & electrical safety", "q": "The byte 0xFF as a signed char is…", "opts": ["255", "−1", "−127", "0"], "c": [1], "a": "−1", "e": "Two’s complement: 0xFF = −1."}, {"id": "ports2", "src": "Ports & C, Morse, LED drivers, ESD & electrical safety", "q": "In Morse code, the gap between letters is…", "opts": ["1 unit", "3 units", "7 units", "5 units"], "c": [1], "a": "3 units", "e": "1 inside a letter, 3 between letters, 7 between words."}, {"id": "ports3", "src": "Ports & C, Morse, LED drivers, ESD & electrical safety", "q": "A GFCI trips when…", "opts": ["the current is too high", "the current going out and coming back differ", "the voltage is low", "a lamp is unplugged"], "c": [1], "a": "the current going out and coming back differ", "e": "A difference means current is leaking to ground, possibly through a person."}], "buttons": [{"id": "buttons0", "src": "Switches, bit masks, if statements & the multiplexed display", "q": "0x71 & 0x0F = ?", "opts": ["0x70", "1", "0x7F", "113"], "c": [1], "a": "1", "e": "0111 0001 AND 0000 1111 = 0000 0001 = 1."}, {"id": "buttons1", "src": "Switches, bit masks, if statements & the multiplexed display", "q": "Which test is TRUE when DOWN (bit 2) is pressed?", "opts": ["(PORTE_IN & 0b00000100) == 0", "(PORTE_IN & 0b00000100) == 1", "PORTE_IN == 4", "(PORTE_IN | 4) == 0"], "c": [0], "a": "(PORTE_IN & 0b00000100) == 0", "e": "Pressed = 0, so the masked bit is 0."}, {"id": "buttons2", "src": "Switches, bit masks, if statements & the multiplexed display", "q": "In C with ints: 57 / 10 and 57 % 10?", "opts": ["5.7 and 0", "5 and 7", "6 and 3", "5 and 0"], "c": [1], "a": "5 and 7", "e": "Integer division truncates: 5 remainder 7."}, {"id": "buttons3", "src": "Switches, bit masks, if statements & the multiplexed display", "q": "x = 0b00001111, y = 0b11110000. x && y = ?", "opts": ["0", "1", "0b11111111", "0b00000000"], "c": [1], "a": "1", "e": "Both are non-zero (true), so logical AND = 1, even though x & y = 0."}], "timing": [{"id": "timing0", "src": "Timing: oscillators, the real-time counter & seconds display", "q": "Prescale ÷32 768 and PER = 59. How often does the RTC overflow?", "opts": ["Every second", "Every minute", "Every hour", "Every 59 ms"], "c": [1], "a": "Every minute", "e": "1 tick/s, 60 states → 60 s."}, {"id": "timing1", "src": "Timing: oscillators, the real-time counter & seconds display", "q": "Why invert RTC_CNT before writing it to PORTA_OUT?", "opts": ["The LEDs are active-low", "To count down", "To make it faster", "It’s required by C"], "c": [0], "a": "The LEDs are active-low", "e": "A 1 bit should light an LED, which needs a 0 on the pin."}, {"id": "timing2", "src": "Timing: oscillators, the real-time counter & seconds display", "q": "An alien RTC: crystal 32 768 Hz, prescale ÷1024, PER = 99. Overflow period?", "opts": ["3.125 s", "3.2 s", "1 s", "100 s"], "c": [0], "a": "3.125 s", "e": "1024/32 768 = 31.25 ms per tick; 100 ticks = 3.125 s."}, {"id": "timing3", "src": "Timing: oscillators, the real-time counter & seconds display", "q": "How do you clear the RTC overflow flag?", "opts": ["Write 0 to it", "Write 1 to it", "Read RTC_CNT", "It clears itself"], "c": [1], "a": "Write 1 to it", "e": "This flag is ‘write 1 to clear’: RTC_INTFLAGS = 0b00000001."}], "adc": [{"id": "adc0", "src": "The ADC, functions & measuring energy", "q": "10-bit ADC, V_ref = 4.3 V, result 300. V_in?", "opts": ["1.261 V", "1.290 V", "3.00 V", "0.300 V"], "c": [0], "a": "1.261 V", "e": "4.3 × 300/1023 = 1.261 V."}, {"id": "adc1", "src": "The ADC, functions & measuring energy", "q": "What does ADC0_MUXPOS do?", "opts": ["Sets the reference", "Selects which pin the ADC measures", "Starts a conversion", "Stores the result"], "c": [1], "a": "Selects which pin the ADC measures", "e": "It is the multiplexer’s input selector."}, {"id": "adc2", "src": "The ADC, functions & measuring energy", "q": "2 W for 30 minutes. Energy?", "opts": ["60 J", "3600 J", "1 J", "120 J"], "c": [1], "a": "3600 J", "e": "2 × 1800 = 3600 J."}, {"id": "adc3", "src": "The ADC, functions & measuring energy", "q": "Why must AVDD (5 V) go through a divider before the ADC?", "opts": ["The ADC is too slow", "5 V is above the 4.3 V reference", "To save power", "To invert it"], "c": [1], "a": "5 V is above the 4.3 V reference", "e": "Anything above V_ref reads 1023."}], "usb": [{"id": "usb0", "src": "USB, USB-C charging, do/while, XOR & the complete code", "q": "CC1 = 0.95 V, CC2 = 5.0 V. What’s connected?", "opts": ["Nothing", "A cable only", "A device (with a passive cable)", "An active cable only"], "c": [2], "a": "A device (with a passive cable)", "e": "0.95 V = Rd (device); 5 V = open."}, {"id": "usb1", "src": "USB, USB-C charging, do/while, XOR & the complete code", "q": "A do/while loop runs its body…", "opts": ["zero or more times", "at least once", "exactly once", "never if the condition is false"], "c": [1], "a": "at least once", "e": "The test is at the end."}, {"id": "usb2", "src": "USB, USB-C charging, do/while, XOR & the complete code", "q": "0b10100000 ^ 0b11110000 = ?", "opts": ["0b01010000", "0b10100000", "0b11110000", "0b00000000"], "c": [0], "a": "0b01010000", "e": "XOR: 1 where the bits differ."}, {"id": "usb3", "src": "USB, USB-C charging, do/while, XOR & the complete code", "q": "Why can USB-C be dangerous for simple devices?", "opts": ["It is always 5 V", "A PD charger can supply up to 48 V and it’s symmetric, so roles are unclear", "Its cables are too thin", "It has no ground"], "c": [1], "a": "A PD charger can supply up to 48 V and it’s symmetric, so roles are unclear", "e": "Power must not be applied until the roles and voltage are negotiated."}], "plasma": [{"id": "plasma0", "src": "Extra: electric fields in gases & plasma", "q": "12 V across a 0.1 mm gap. Electric field?", "opts": ["1.2 kV/m", "120 kV/m", "120 V/m", "1.2 V/m"], "c": [1], "a": "120 kV/m", "e": "E = 12/0.0001 = 120 000 V/m."}, {"id": "plasma1", "src": "Extra: electric fields in gases & plasma", "q": "A plasma is…", "opts": ["a very cold gas", "an ionised, conducting gas", "a type of capacitor", "a liquid metal"], "c": [1], "a": "an ionised, conducting gas", "e": "Free electrons and ions make it conduct."}]};
+document.querySelectorAll('.xq[data-set]').forEach(h=>xqRender(h,LQ[h.dataset.set],'ese123-lec-'+h.dataset.set));
+
+</script>
+</body>
+</html>

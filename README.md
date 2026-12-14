@@ -21,6 +21,10 @@ Interactive, animated walkthroughs of every ESE 123 lab (Stony Brook University)
 
 **Handouts:** every pre-lab and lab PDF from Brightspace, plus the C files to download, is in [handouts/](handouts/).
 
+## Lecture notes
+
+All 21 ESE 123 lectures explained step by step, with the class slides, worked examples and a quiz after each lesson: https://cad281.github.io/ese123-fall2026/lecture/ (text version: [lecture/README.md](lecture/README.md)). Every lab page now links to the lectures it uses and has an exam-practice quiz built from the final review, practice final, midterm review and practice set.
+
 ## Midterm review
 
 Labs 1–6 in plain words, a one-page formula sheet and 46 practice questions with worked answers: https://cad281.github.io/ese123-fall2026/midterm/
