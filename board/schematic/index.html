@@ -1,0 +1,376 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESE 123 Schematic, Piece by Piece</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, each lab section = explanation + a live instrument panel (scope screens stay dark like the real DSO-X) */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --ink:#17212b; --muted:#56636f; --line:#d2d8df;
+  --accent:#1d5bb8; --accent-soft:#dfe8f7; --warn:#b4480f; --warn-soft:#fbe9df; --ok:#17803d;
+  --ch1:#a87b00; --ch2:#11804a;
+  --scr:#0a1017; --grid:#26323f; --grid2:#3a4858; --c1s:#f3d417; --c2s:#3ddc6f; --curs:#e8eef5; --hl:rgba(120,180,255,.20); --part:rgba(255,140,60,.22);
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0;max-width:68ch}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.hero{padding-block:40px 24px;display:grid;gap:14px}
+.hero .lede{font-size:1.1rem;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
+section.lab{padding-block:40px 8px;border-top:1px solid var(--line);display:grid;gap:18px}
+.steps-tag{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.stack{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+canvas.scope{width:100%;aspect-ratio:10/8;display:block;border-radius:6px;background:var(--scr)}
+canvas.plot{width:100%;aspect-ratio:16/9;display:block}
+canvas.wide{width:100%;aspect-ratio:3/1;display:block;border-radius:6px;background:var(--scr)}
+.bezel{background:#1c232c;border-radius:10px;padding:10px;display:grid;gap:8px}
+.bezel .strip{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:.78rem;color:#c9d3dd}
+.strip .c1{color:#f3d417}.strip .c2{color:#3ddc6f}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctrls label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+select,input[type=number]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:.88rem;font-family:var(--f-mono);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button.key{background:#2b3440;color:#e7edf3;border-color:#3d4855}
+button.key.auto{background:#3b6fd1;border-color:#3b6fd1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--f-mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+.readout dt{color:var(--muted)}.readout dd{margin:0}
+.readout .hot{color:var(--accent);font-weight:600}
+.msg{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.msg.warn{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.why .panel h3{font-size:1.08rem}
+.why .panel p{font-size:.95rem}
+.formula{font-family:var(--f-mono);font-size:1.15rem;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px dashed var(--line);overflow-x:auto}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+tr.cur td{background:var(--accent-soft)}
+.freqs{display:flex;flex-wrap:wrap;gap:6px}
+.freqs button{padding:5px 9px;font-size:.8rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+svg text{font-family:var(--f-mono)}
+.schem .wire{stroke:var(--ink);stroke-width:2;fill:none}
+.schem .lbl{fill:var(--ink);font-size:11px}
+.schem .sub{fill:var(--muted);font-size:10px}
+.schem .p1{fill:var(--ch1);font-size:11px;font-weight:600}
+.schem .p2{fill:var(--ch2);font-size:11px;font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.part{display:grid;gap:4px;justify-items:start;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-body);font-size:.85rem}
+.part.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.part b{font-family:var(--f-mono);font-size:.8rem}
+.part svg{width:100%;height:40px}
+.detail{display:grid;gap:8px}
+ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.small{font-size:.86rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+.labnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.labnav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--panel)}
+.labnav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.fcard h3{font-size:1.05rem}
+.fcard .eq{font-family:var(--f-mono);font-size:1.12rem;padding:8px 10px;background:var(--bg);border-radius:6px;overflow-x:auto;white-space:pre}
+.fcard .when{font-size:.92rem}
+.fcard .vars{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.85rem;margin:0}
+.fcard .vars dt{font-family:var(--f-mono);color:var(--accent)}
+.fcard .vars dd{margin:0;color:var(--muted)}
+.fcard .ex{font-size:.86rem;border-top:1px dashed var(--line);padding-top:8px}
+.fcard .ex b{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:6px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{padding:5px 10px;font-size:.8rem}
+.qlist{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:72ch}
+.qlist li span{color:var(--muted);font-size:.9rem;display:block}
+.psu{background:#1c232c;border-radius:10px;padding:12px;display:grid;gap:8px;color:#d9e2ea;font-family:var(--f-mono)}
+.psu .lcd{background:#0d1a24;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline}
+.psu .big{font-size:1.7rem;color:#5ee08a;font-variant-numeric:tabular-nums}
+.psu .st{font-size:.8rem;padding:2px 8px;border-radius:4px;background:#26323f}
+.psu .st.cc{background:#c2410c;color:#fff}.psu .st.cv{background:#17803d;color:#fff}.psu .st.off{background:#3a4552;color:#aab}
+.plist{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:pq}
+.plist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:8px;counter-increment:pq}
+.plist .q::before{content:"Q" counter(pq) ". ";font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.plist details summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--accent)}
+.plist details[open] summary{margin-bottom:6px}
+.plist .ans{font-weight:700}
+.plist .work{font-size:.92rem;color:var(--muted)}
+/* xq: self-check quiz used by the lecture page and the lab "Lecture & exam practice" sections */
+.xq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.xq-bar .xq-meter{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.xq-bar .xq-meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+ol.xq-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:xq}
+ol.xq-list>li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;counter-increment:xq}
+ol.xq-list>li.ok{border-left-color:var(--ok)}
+ol.xq-list>li.no{border-left-color:var(--warn)}
+.xq-src{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.xq-src::before{content:"Q" counter(xq) " · ";color:var(--accent);font-weight:600}
+.xq-q{max-width:72ch}
+.xq-q pre,.xq-e pre{font-family:var(--f-mono);font-size:.82rem;background:var(--scr);color:#dfe7ef;padding:10px 12px;border-radius:8px;overflow-x:auto;margin:6px 0}
+.xq-q code,.xq-e code{font-family:var(--f-mono);font-size:.88em}
+.xq-q img{max-width:min(100%,420px);border-radius:8px;border:1px solid var(--line);display:block;margin-top:8px;background:#fff}
+.xq-q ul{margin:6px 0 0;padding-left:1.2em}
+.xq-opts{display:grid;gap:6px}
+.xq-opts label{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.xq-opts label:hover{border-color:var(--accent)}
+.xq-opts label.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.xq-opts label.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.xq-opts input{margin-top:5px;accent-color:var(--accent)}
+.xq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xq-row input[type=text]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:150px}
+.xq-fb{font-family:var(--f-mono);font-size:.85rem}
+.xq-fb.ok{color:var(--ok)}.xq-fb.no{color:var(--warn)}
+.xq-ans{display:none;gap:6px;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.xq-ans.show{display:grid}
+.xq-ans b.xq-a{font-family:var(--f-mono)}
+.xq-e{font-size:.93rem;white-space:pre-line}
+.xq-self{display:flex;gap:6px;flex-wrap:wrap}
+/* lecture figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.figs figure img{width:100%;height:auto;display:block;cursor:zoom-in;background:#222}
+.figs figcaption{font-size:.86rem;padding:8px 10px;color:var(--muted)}
+.figs.more figure img{aspect-ratio:4/3;object-fit:cover}
+dialog.zoom{border:none;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog.zoom::backdrop{background:rgba(0,0,0,.82)}
+dialog.zoom img{max-width:96vw;max-height:90vh;display:block;border-radius:8px}
+dialog.zoom p{color:#eee;font-size:.9rem;margin:6px 0 0;max-width:none}
+ol.steps{margin:0;padding-left:1.4em;display:grid;gap:8px;max-width:72ch}
+ol.steps li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.ex h3::before{content:"Worked example · ";color:var(--accent);font-family:var(--f-mono);font-size:.8rem;font-weight:400}
+.ex ol{margin:0;padding-left:1.3em;display:grid;gap:4px;font-family:var(--f-mono);font-size:.9rem}
+.ex .res{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.labchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.labchips a{font-family:var(--f-mono);font-size:.78rem;text-decoration:none;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.labchips a:hover{border-color:var(--accent)}
+details.raw{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+details.raw summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+details.raw .rawtxt{margin-top:10px;font-size:.9rem;display:grid;gap:2px}
+details.raw .rawtxt h4{font-family:var(--f-display);font-size:1.05rem;margin:10px 0 2px}
+details.raw .rawtxt p{max-width:none}
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.tocgrid a{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.tocgrid a:hover{border-color:var(--accent)}
+.tocgrid a small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.leclinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.leclinks a{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.leclinks a:hover{border-color:var(--accent)}
+.leclinks a b{font-family:var(--f-display);font-size:1.08rem}
+.leclinks a span{font-size:.88rem;color:var(--muted)}
+.leclinks img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#2a2f36}
+nav.labnav a.lec{font-weight:600}
+.figs.one{grid-template-columns:1fr}.figs.one img{max-height:none;width:100%;object-fit:contain;background:#fff;border-radius:10px;border:1px solid var(--line);cursor:zoom-in}
+.facts{background:var(--accent-soft);border-radius:8px;padding:10px 14px;margin:12px 0;font-size:.95rem}
+.ex{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px;margin:12px 0}</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><div class="eyebrow">ESE 123 · Lab 8 schematic · cut into 13 pieces</div>
+<h1>The real schematic, one small piece at a time</h1>
+<p class="lede">The full board schematic from Pre-lab 8, cut into 13 small pieces. Each piece shows the actual drawing, how to read it wire by wire, why it is there, and a short quiz. Start with the map: the number on each box is the piece number below.</p>
+<nav class="labnav" aria-label="All labs"><a href="https://cad281.github.io/ese123-fall2026/">⌂ Home</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/lecture/">Lecture notes</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/board/">Board explained</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/board/schematic/" aria-current="page">Schematic pieces</a><span>ESE 123 labs:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a> <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a> <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a> <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a> <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a> <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a> <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a> <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></nav></header>
+<section class="lab" id="map"><h2>The map</h2>
+<div class="figs one"><figure><img src="img/overview.png" alt="Full Lab 8 schematic with numbered boxes for each piece"><figcaption>The whole schematic (rotated to read normally). Click to enlarge, then find each numbered box.</figcaption></figure></div>
+<div class="tocgrid"><a href="#p1"><small>Piece 1</small>Power in: J1, VDD and the big capacitors</a><a href="#p2"><small>Piece 2</small>AVDD filter and the R6/R7 divider (ADC input AIN13)</a><a href="#p3"><small>Piece 3</small>The TP1 resistor network (Lab 3)</a><a href="#p4"><small>Piece 4</small>The microcontroller U1: pin names vs pin numbers</a><a href="#p5"><small>Piece 5</small>J2 programming header, R15 and the CLK test point</a><a href="#p6"><small>Piece 6</small>Q1–Q5: the PNP switches and RP1</a><a href="#p7"><small>Piece 7</small>D1 display, LEDs D2–D7 and RP2</a><a href="#p8"><small>Piece 8</small>Q6: the USB power switch (p-MOSFET) and R8</a><a href="#p9"><small>Piece 9</small>J3 USB-C socket and the CC pull-ups R9, R10</a><a href="#p10"><small>Piece 10</small>R14 and D8: the “USB ON” light</a><a href="#p11"><small>Piece 11</small>SW1–SW3 buttons, D9 alarm LED and the buzzer LS1</a><a href="#p12"><small>Piece 12</small>X1 crystal with C4 and C5</a><a href="#p13"><small>Piece 13</small>U2 op amp: the current sensor (R11, R12, R13, C7)</a><a href="#feedback"><small>Concept</small>What is a feedback resistor?</a><a href="#all"><small>Review</small>All questions</a></div>
+<div class="msg">New to schematics? Two rules: a <b>dot</b> joins wires (a plain crossing does not), and every wire with the same <b>name</b> (VDD, GND, AVDD) is the same node, even if the line isn't drawn. For the bit-by-bit LED simulator see <a href="https://cad281.github.io/ese123-fall2026/board/">Board explained</a>.</div></section>
+<section class="lab" id="p1"><div class="steps-tag">Piece 1 of 13</div><h2>1 · Power in: J1, VDD and the big capacitors</h2>
+<p class="lede" style="font-size:1rem">Where the 5 V for the whole board comes in, and the capacitors that keep it steady.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/power.png" alt="Schematic piece 1: Power in: J1, VDD and the big capacitors"><figcaption>Piece 1, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>J1</b> (PJ-037A) is the power jack. Pin 1 goes to the <b>VDD</b> net (5 V), pin 2 to <b>GND</b>.</li><li>Every wire marked VDD is the same 5 V node, even when the wire isn't drawn all the way (the long horizontal line on top).</li><li><b>C1 10 µF, C2 470 µF, C6 100 nF</b> sit between VDD and GND. C2 has a <b>+</b> mark: it is polarised (electrolytic), so its long lead goes to +.</li><li><b>R17 240 Ω</b> and <b>C8 470 mF</b> (0.47 F, a <b>super capacitor</b>) are in series from VDD to GND. <b>TP4</b> is a test point between them.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>Capacitors store charge. When something suddenly draws current (the display switching, the USB port turning on) they supply it for a moment, so VDD doesn't dip. Big ones (470 µF) handle slow dips, small ones (100 nF) handle fast spikes. The super capacitor holds enough charge to keep the clock (Lab 10/12) running through a short power cut; R17 limits the current that charges it.</p></div>
+<div class="facts"><b>Remember:</b> τ for the super cap = R17 × C8 = 240 × 0.47 = 113 s · Polarised parts: C2 and C8 (marked +)</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p1"></div></section><section class="lab" id="p2"><div class="steps-tag">Piece 2 of 13</div><h2>2 · AVDD filter and the R6/R7 divider (ADC input AIN13)</h2>
+<p class="lede" style="font-size:1rem">A clean supply for the analog parts, and a divider so the ADC can measure that supply.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/avdd.png" alt="Schematic piece 2: AVDD filter and the R6/R7 divider (ADC input AIN13)"><figcaption>Piece 2, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>L1</b> (inductor) goes from VDD to <b>AVDD</b>, and <b>C3 100 nF</b> goes from AVDD to GND. L + C form a low-pass filter: digital noise on VDD is blocked, AVDD is quiet.</li><li><b>R6 59 kΩ</b> (top) and <b>R7 150 kΩ</b> (bottom) divide AVDD. The middle point is test point <b>TP2</b>.</li><li>TP2 goes to <b>PF3/AIN13</b> on the chip. <b>C9 1 nF</b> across R7 smooths the reading.</li><li>V(TP2) = AVDD × R7/(R6 + R7) = AVDD × 150/209 = 0.718 × AVDD.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>The ADC reference is 4.3 V. 5 V would read 1023 (maxed out), so the board divides it to about 3.6 V first, and the program multiplies back by 209/150.</p></div>
+<div class="facts"><b>Remember:</b> 5.00 V → TP2 = 3.589 V → ADC code 854 · Divider: Vout = Vin × R_bottom / (R_top + R_bottom)</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="p2"></div></section><section class="lab" id="p3"><div class="steps-tag">Piece 3 of 13</div><h2>3 · The TP1 resistor network (Lab 3)</h2>
+<p class="lede" style="font-size:1rem">The resistors you solder and solve in Lab 3: two in parallel on top, three in parallel on the bottom.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/tp1.png" alt="Schematic piece 3: The TP1 resistor network (Lab 3)"><figcaption>Piece 3, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li>The top wire is <b>VDD</b> (5 V). <b>R1</b> and <b>R2</b> both go from VDD to the TP1 node: they are in <b>parallel</b>.</li><li><b>R3, R4, R5</b> all go from the TP1 node to GND: also in parallel.</li><li>So it is just a voltage divider: R<sub>top</sub> = R1 ∥ R2, R<sub>bottom</sub> = R3 ∥ R4 ∥ R5.</li><li>Lab 3 values: R1 9.1 kΩ, R2 13 kΩ, R3 22 kΩ, R4 18 kΩ, R5 27 kΩ.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>It is a hands-on check of series/parallel rules: you predict TP1 by hand, simulate it in LTspice, then measure it with the DMM.</p></div>
+<div class="facts"><b>Remember:</b> R1∥R2 = 5.353 kΩ · R3∥R4∥R5 = 7.244 kΩ · TP1 = 5 × 7.244/(5.353 + 7.244) = 2.875 V</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p3"></div></section><section class="lab" id="p4"><div class="steps-tag">Piece 4 of 13</div><h2>4 · The microcontroller U1: pin names vs pin numbers</h2>
+<p class="lede" style="font-size:1rem">The ATmega4809. Every other piece starts or ends at one of these pins.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/mcu.png" alt="Schematic piece 4: The microcontroller U1: pin names vs pin numbers"><figcaption>Piece 4, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li>Inside the box: the pin's <b>name</b>, like <b>PA5</b> = port A, bit 5. Outside: <b>P$38</b> = physical leg number 38.</li><li>Left side: <b>PC0–PC5</b> (digit and USB switches), <b>PD0–PD7</b> (test points), <b>AVDD</b>, <b>PE0, PE1</b> (buttons).</li><li>Right side: <b>PA7–PA0</b> (segments / LEDs), <b>UPDI</b> (programming), <b>PF6</b> (buzzer), <b>PF5–PF2 = AIN15–AIN12</b> (ADC), <b>PF1/PF0 = TOSC</b> (crystal), <b>PE3</b> (alarm LED), <b>PE2</b> (DOWN).</li><li>Some pins have two names, like <b>PF4/AIN14</b>: the same leg can be a digital pin or an ADC input.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>Your code uses the names (PORTA, bit 5). The schematic and the circuit board use the numbers. You need both to trace a wire.</p></div>
+<div class="facts"><b>Remember:</b> PA5 = P$38 (given in Pre-lab 8) · AIN12 current · AIN13 AVDD · AIN14 CC1 · AIN15 CC2 · PF0/PF1 = TOSC1/2 → crystal</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p4"></div></section><section class="lab" id="p5"><div class="steps-tag">Piece 5 of 13</div><h2>5 · J2 programming header, R15 and the CLK test point</h2>
+<p class="lede" style="font-size:1rem">Where the Snap programmer plugs in to load your code.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/prog.png" alt="Schematic piece 5: J2 programming header, R15 and the CLK test point"><figcaption>Piece 5, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>J2</b> has 3 pins: <b>P2 → VDD</b>, <b>P3 → GND</b>, <b>P4 → UPDI</b> (P$30).</li><li><b>R15 1.1 kΩ</b> goes from VDD to the UPDI line: a <b>pull-up</b>, so UPDI sits at 1 when no programmer is talking.</li><li><b>CLK</b> is a test point on the PA7 wire, handy for probing with the scope.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>UPDI is a one-wire programming and debugging interface. MPLAB → Snap → J2 → UPDI writes your machine code into flash, and the debugger (Lab 8) uses the same wire.</p></div>
+<div class="facts"><b>Remember:</b> Pull-up = resistor to VDD → default 1</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="p5"></div></section><section class="lab" id="p6"><div class="steps-tag">Piece 6 of 13</div><h2>6 · Q1–Q5: the PNP switches and RP1</h2>
+<p class="lede" style="font-size:1rem">Five 2N3906 PNP transistors. Each one switches 5 V onto one group of LEDs.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/pnp.png" alt="Schematic piece 6: Q1–Q5: the PNP switches and RP1"><figcaption>Piece 6, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li>Every emitter (the pin with the arrow) is on the <b>VDD</b> line at the top.</li><li>Each base goes through one resistor of <b>RP1</b> (a pack of five <b>1 kΩ</b> resistors) to a PORTC pin.</li><li>The collector (bottom) goes to the <b>common anode</b> of one digit, or for <b>Q5</b>, to the LEDs D2–D7.</li><li>PORTC pin = 0 → base below emitter → transistor <b>ON</b>. PORTC pin = 1 → OFF.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>One port pin can't supply the current for eight LEDs at once. The transistor does the heavy lifting, and the pin only supplies a small base current (limited by the 1 kΩ).</p></div>
+<div class="facts"><b>Remember:</b> PC4 → digit 1 (left) · PC3 → 2 · PC2 → 3 · PC1 → 4 (right) · PC0 → Q5 → D2–D7 · PNP: ON when base is low</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p6"></div></section><section class="lab" id="p7"><div class="steps-tag">Piece 7 of 13</div><h2>7 · D1 display, LEDs D2–D7 and RP2</h2>
+<p class="lede" style="font-size:1rem">The four-digit display, the six single LEDs, and the 220 Ω resistors that limit their current.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/display.png" alt="Schematic piece 7: D1 display, LEDs D2–D7 and RP2"><figcaption>Piece 7, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>RP2</b> is a pack of eight <b>220 Ω</b> resistors. Left pins 1–8 come from <b>PA7…PA0</b> (pin 1 = PA7 … pin 8 = PA0).</li><li>Right pins 16…9 go to the display's segment pins <b>and</b> to the single LEDs. One PA line feeds a segment of every digit and one single LED.</li><li>Single LEDs are labelled <b>S5…S0</b> (the seconds bits): <b>D2 = S5 on PA5</b>, D3 = S4 on PA4, D4 = S3 on PA3, D5 = S2 on PA2, D6 = S1 on PA1, D7 = S0 on PA0.</li><li>Display anode pins <b>AN1–AN4</b> come from the transistors (P$14, P$11, P$9, P$7). <b>ANC</b> (P$10) is the colon.</li><li>Segment rule on this board: PA7 = e, PA6 = f, PA5 = c, PA4 = d, PA3 = b, PA2 = a, PA1 = g, PA0 = DP.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>Sharing PA lines saves pins: 8 PA lines + 5 enables run 32 segments + 6 LEDs. The trick is to switch on only one group (one transistor) at a time and cycle fast. That is <b>multiplexing</b>.</p></div>
+<div class="facts"><b>Remember:</b> LED lights when its transistor is on (PC bit 0) AND its PA bit is 0 · LED current ≈ (5 − 0.2 − 2.0)/220 ≈ 13 mA</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p7"></div></section><section class="lab" id="p8"><div class="steps-tag">Piece 8 of 13</div><h2>8 · Q6: the USB power switch (p-MOSFET) and R8</h2>
+<p class="lede" style="font-size:1rem">Turns the 5 V to the USB-C port on or off.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/q6.png" alt="Schematic piece 8: Q6: the USB power switch (p-MOSFET) and R8"><figcaption>Piece 8, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>Q6</b> (AOI21357) is a <b>p-channel MOSFET</b>. Pin 3 (source) is on VDD, pin 2 (drain) goes to <b>VBUS</b> of the USB-C socket.</li><li>Pin 1 (gate, the little circle) connects through <b>R8 240 Ω</b> to <b>PC5</b>.</li><li>PC5 = 0 → gate pulled below source → Q6 <b>ON</b> → the phone gets 5 V. PC5 = 1 → OFF.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>The program should only power the port when it has detected a real device (Lab 12). R8 limits the current into the gate, and the Lab 12 code switches the gate on gradually so the port doesn't start with a big current spike.</p></div>
+<div class="facts"><b>Remember:</b> PORTC_OUT = 0b11011111 → port on, all display transistors off</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="p8"></div></section><section class="lab" id="p9"><div class="steps-tag">Piece 9 of 13</div><h2>9 · J3 USB-C socket and the CC pull-ups R9, R10</h2>
+<p class="lede" style="font-size:1rem">The USB-C socket and the two 22 kΩ resistors that let the board detect a phone.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/cc.png" alt="Schematic piece 9: J3 USB-C socket and the CC pull-ups R9, R10"><figcaption>Piece 9, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>J3</b> pins: GND, VBUS (twice), <b>CC1</b>, <b>CC2</b>, DP/DN (data, only looped to each other here), SHIELDS to GND.</li><li><b>R9 22 kΩ</b>: from VDD to <b>CC1</b>. <b>R10 22 kΩ</b>: from VDD to <b>CC2</b>. These are <b>pull-up</b> resistors (called <b>Rp</b>).</li><li>CC1 also goes to <b>AIN14</b> and CC2 to <b>AIN15</b>, so the ADC can measure them.</li><li>A phone has a <b>5.1 kΩ pull-down (Rd)</b> on one CC line. With the 22 kΩ pull-up that makes a divider: 5 × 5.1/27.1 = <b>0.94 V</b>.</li><li>Nothing on a CC line → no current → it reads the full <b>5 V</b>. An active cable has <b>Ra = 1 kΩ</b> → 5 × 1/23 ≈ <b>0.22 V</b>.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>This is how USB-C chargers know a device is plugged in, and which way round the plug is, before they turn on VBUS. 22 kΩ to 5 V also tells the phone “I can give 1.5 A”.</p></div>
+<div class="facts"><b>Remember:</b> Nothing: 5 V · Device (Rd 5.1k): 0.94 V · Active cable (Ra 1k): 0.22 V · Device detected if 0.7 V < CC < 1.31 V</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p9"></div></section><section class="lab" id="p10"><div class="steps-tag">Piece 10 of 13</div><h2>10 · R14 and D8: the “USB ON” light</h2>
+<p class="lede" style="font-size:1rem">An indicator LED that lights whenever the USB port has power.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/usbled.png" alt="Schematic piece 10: R14 and D8: the “USB ON” light"><figcaption>Piece 10, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>R14 1.1 kΩ</b> goes from <b>VBUS</b> (after Q6) to <b>D8</b>, then to GND.</li><li>When Q6 is on, VBUS = 5 V and current flows: D8 lights. When Q6 is off, VBUS = 0 V: D8 is dark.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>It's a safety check: the handout asks you to make sure D8 is off when nothing is plugged in.</p></div>
+<div class="facts"><b>Remember:</b> I ≈ (5 − 2)/1100 ≈ 2.7 mA (dim but visible)</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="p10"></div></section><section class="lab" id="p11"><div class="steps-tag">Piece 11 of 13</div><h2>11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1</h2>
+<p class="lede" style="font-size:1rem">Inputs (three buttons) and two outputs (a light and a sound).</p>
+<div class="figs one"><figure><img loading="lazy" src="img/buttons.png" alt="Schematic piece 11: SW1–SW3 buttons, D9 alarm LED and the buzzer LS1"><figcaption>Piece 11, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>SW1 UP</b> → PE0, <b>SW2 OK</b> → PE1, <b>SW3 DOWN</b> → PE2. The other side of each switch goes to <b>GND</b>.</li><li>There is no resistor drawn: the pull-up is <b>inside the chip</b> (<code>PORTE_PINnCTRL = 0b00001000</code>). Not pressed → 1, pressed → <b>0</b>.</li><li><b>PE3</b> → test point <b>ALR</b> → <b>R16 1.1 kΩ</b> → <b>D9</b> “ALR_ON” → GND. A <b>1</b> on PE3 lights it (active-high, unlike the display).</li><li><b>LS1</b> (buzzer, + and − marked) is driven from <b>PF6</b> (BUZ test point).</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>Buttons need a defined level when not pressed, or the pin floats. Using the built-in pull-up saves three resistors.</p></div>
+<div class="facts"><b>Remember:</b> Pressed = 0 · PE3 = 1 → D9 on · PF6 toggling → buzzer sound</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a> <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p11"></div></section><section class="lab" id="p12"><div class="steps-tag">Piece 12 of 13</div><h2>12 · X1 crystal with C4 and C5</h2>
+<p class="lede" style="font-size:1rem">The 32.768 kHz watch crystal that keeps the real-time clock accurate.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/crystal.png" alt="Schematic piece 12: X1 crystal with C4 and C5"><figcaption>Piece 12, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li><b>X1</b> sits between <b>PF0/TOSC1</b> and <b>PF1/TOSC2</b>.</li><li><b>C4</b> and <b>C5</b> (10 pF each) go from each crystal pin to GND. They are the load capacitors the crystal needs to oscillate at exactly its rated frequency.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>32,768 = 2<sup>15</sup>, so a 15-bit counter overflows exactly once per second. A crystal is accurate to a few parts per million (about ±1.7 s/day at 20 ppm).</p></div>
+<div class="facts"><b>Remember:</b> 32,768 Hz = 2^15 · 20 ppm × 86,400 s/day = 1.73 s/day</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a></div>
+<h3>Check yourself · 2 questions</h3><div class="xq" data-set="p12"></div></section><section class="lab" id="p13"><div class="steps-tag">Piece 13 of 13</div><h2>13 · U2 op amp: the current sensor (R11, R12, R13, C7)</h2>
+<p class="lede" style="font-size:1rem">Turns the phone's charging current into a voltage the ADC can read.</p>
+<div class="figs one"><figure><img loading="lazy" src="img/opamp.png" alt="Schematic piece 13: U2 op amp: the current sensor (R11, R12, R13, C7)"><figcaption>Piece 13, cut from the Lab 8 schematic. Click to enlarge.</figcaption></figure></div>
+<h3>Read it step by step</h3><ol class="steps"><li>The current returning from the USB port flows through <b>R11 = 0.07 Ω</b> to GND. Ohm's law: V = I × 0.07.</li><li>That small voltage goes to the <b>+ input</b> (pin 3) of <b>U2 (MCP6V26)</b>.</li><li>The output (pin 6, <b>XIMP_OUT</b>, test point <b>XTP</b>) goes back to the <b>− input</b> (pin 2) through <b>R12 150 kΩ</b>. That is the <b>feedback resistor</b>.</li><li>From the − input, <b>R13 4.75 kΩ</b> goes to GND. <b>TP3</b> lets you probe the − input.</li><li><b>C7 100 nF</b> is in parallel with R12: it smooths out fast noise.</li><li>Gain = <b>1 + R12/R13 = 32.58</b>. V<sub>out</sub> = I × 0.07 × 32.58 = <b>I × 2.28 Ω</b> → AIN12.</li></ol>
+<div class="panel why"><h3>Why is it there?</h3><p>A non-inverting amplifier with a shunt resistor is a <b>transimpedance</b> (current-to-voltage) amplifier. The shunt must be tiny so it doesn't steal voltage from the phone; the op amp makes its tiny voltage big enough to measure.</p></div>
+<div class="facts"><b>Remember:</b> Gain = 1 + 150k/4.75k = 32.58 · Vout = I × 2.28 Ω · C7 ∥ R12 corner: 1/(2π·150k·100n) ≈ 10.6 Hz</div>
+<div class="labchips">Used in: <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a></div>
+<h3>Check yourself · 3 questions</h3><div class="xq" data-set="p13"></div></section>
+
+<section class="lab" id="feedback"><div class="steps-tag">反馈电阻是什么</div><h2>What is a feedback resistor?</h2>
+<p><b>Feedback</b> means connecting a circuit's <b>output back to its input</b>, so the circuit can check its own result and correct it. In an op amp the <b>feedback resistor</b> (R<sub>f</sub>) is the one that connects the <b>output</b> to the <b>− (inverting) input</b>. On our board that is <b>R12 = 150 kΩ</b>.</p>
+<ol class="steps">
+<li><b>An op amp on its own is huge-gain and useless.</b> Its gain is about 100,000: the tiniest difference between + and − slams the output to a rail (that's a comparator).</li>
+<li><b>Feedback makes it behave.</b> R12 and R13 form a voltage divider from the output: V<sub>−</sub> = V<sub>out</sub> × R13/(R12 + R13). So the − input sees a <b>sample of the output</b>.</li>
+<li><b>The op amp adjusts the output until V<sub>−</sub> = V<sub>+</sub></b>. If V<sub>out</sub> is too low, V<sub>−</sub> &lt; V<sub>+</sub> and the op amp pushes V<sub>out</sub> up; too high, it pulls it down. It settles where the two inputs are equal.</li>
+<li><b>Solve it:</b> V<sub>out</sub> × R13/(R12 + R13) = V<sub>+</sub> → <b>V<sub>out</sub> = V<sub>+</sub> × (1 + R12/R13)</b>. That's the non-inverting gain.</li>
+<li><b>Feedback is negative</b> because it goes to the − input: it works <i>against</i> any change, like a thermostat. Negative feedback = stable, predictable gain set only by the resistors.</li></ol>
+<div class="two"><div class="panel why"><h3>Everyday picture</h3><p>Filling a glass with your eyes closed (no feedback) you'll overflow. Watching the water level (feedback) you slow down and stop at the right line. R12/R13 decide where that line is.</p></div>
+<div class="panel why"><h3>Bigger R<sub>f</sub> = more gain</h3><p>A bigger feedback resistor sends back a <b>smaller</b> fraction of the output, so the output must grow more before V<sub>−</sub> catches up with V<sub>+</sub>. Non-inverting: 1 + R<sub>f</sub>/R<sub>g</sub>. Inverting: −R<sub>f</sub>/R<sub>in</sub>.</p></div></div>
+<div class="ex"><b>Worked example.</b> V<sub>+</sub> = 0.035 V (0.5 A through R11). Guess V<sub>out</sub> = 1.0 V: V<sub>−</sub> = 1.0 × 4.75/154.75 = 0.0307 V &lt; 0.035 V → too low, output rises. At V<sub>out</sub> = 1.14 V: V<sub>−</sub> = 1.14 × 0.0307 = 0.035 V = V<sub>+</sub> ✓. Stable.</div>
+<h3>Check yourself</h3><div class="xq" data-set="feedback"></div></section>
+<section class="lab" id="all"><h2>All 39 questions</h2><p>Mixed review. Progress is saved in this browser.</p><div class="xq" data-set="__all"></div></section>
+</div>
+<script>
+/* xq quiz: xqRender(hostEl, items, storageKey). item = {src, q, img?, opts?, multi?, c?, a, e} (HTML allowed) */
+(function(){
+  const store=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const num=s=>{const m=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').match(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?(?![0-9A-Za-z.×(])/i);return m?parseFloat(m[0].replace('−','-')):null};
+  const unit=s=>{const t=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').replace(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?\s*/i,'');const u=t.split(/[\s(·,;]/)[0];return u&&u.length<6?u:''};
+  function render(host,items,key){
+    if(!host||!items||!items.length)return;
+    const st=store(key);
+    host.innerHTML=`<div class="xq-bar"><span class="xq-score"></span><span class="xq-meter"><i></i></span><button type="button" class="xq-reset">Start over</button></div><ol class="xq-list"></ol>`;
+    const ol=host.querySelector('ol'),sc=host.querySelector('.xq-score'),bar=host.querySelector('.xq-meter i');
+    const upd=()=>{const ok=Object.values(st).filter(v=>v===1).length;sc.textContent=`${ok} of ${items.length} correct`;bar.style.width=(100*ok/items.length)+'%';save(key,st)};
+    items.forEach((it,i)=>{
+      const id=it.id||String(i);const li=document.createElement('li');
+      const isNum=!it.opts&&num(it.a)!==null&&!it.noinput;
+      li.innerHTML=`<div class="xq-src">${it.src||''}</div><div class="xq-q">${it.q}${it.img?`<img loading="lazy" src="${it.img}" alt="Figure for this question">`:''}</div>`+
+        (it.opts?`<div class="xq-opts">${it.opts.map((o,k)=>`<label><input type="${it.multi?'checkbox':'radio'}" name="xq-${key}-${i}" value="${k}"><span>${o}</span></label>`).join('')}</div>`:'')+
+        `<div class="xq-row">${isNum?`<input type="text" inputmode="decimal" aria-label="Your answer" placeholder="${unit(it.a)?'answer in '+unit(it.a):'your answer'}">`:''}${(it.opts||isNum)?`<button type="button" class="xq-check">Check</button>`:''}<button type="button" class="xq-show">Show answer</button><span class="xq-fb" aria-live="polite"></span></div>`+
+        `<div class="xq-ans"><b class="xq-a">${it.a}</b><div class="xq-e">${it.e||''}</div>${(!it.opts&&!isNum)?`<div class="xq-self"><span class="small">Did you get it?</span><button type="button" data-v="1">Yes, I got it</button><button type="button" data-v="0">Not yet</button></div>`:''}</div>`;
+      ol.appendChild(li);
+      const ans=li.querySelector('.xq-ans'),fb=li.querySelector('.xq-fb');
+      const mark=v=>{st[id]=v;li.classList.toggle('ok',v===1);li.classList.toggle('no',v===0);upd()};
+      if(st[id]===1)li.classList.add('ok');else if(st[id]===0)li.classList.add('no');
+      li.querySelector('.xq-show').onclick=()=>ans.classList.toggle('show');
+      li.querySelectorAll('.xq-self button').forEach(b=>b.onclick=()=>mark(+b.dataset.v));
+      const chk=li.querySelector('.xq-check');
+      if(chk)chk.onclick=()=>{
+        if(it.opts){
+          const sel=[...li.querySelectorAll('input:checked')].map(x=>+x.value).sort().join(',');
+          if(!sel){fb.textContent='Pick an answer first.';fb.className='xq-fb';return}
+          const good=sel===[...it.c].sort().join(',');
+          li.querySelectorAll('.xq-opts label').forEach((l,k)=>{l.classList.toggle('right',it.c.includes(k));l.classList.toggle('wrong',!it.c.includes(k)&&l.querySelector('input').checked)});
+          fb.textContent=good?'✓ Correct':'✗ Not quite: see the green answer'+(it.multi?'s':'');fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }else{
+          const v=num(li.querySelector('input').value),t=num(it.a);
+          if(v===null){fb.textContent='Type a number first.';fb.className='xq-fb';return}
+          const good=Math.abs(v-t)<=Math.max(Math.abs(t)*0.015,1e-9);
+          fb.textContent=good?'✓ Correct':'✗ Not quite';fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }
+      };
+    });
+    host.querySelector('.xq-reset').onclick=()=>{for(const k in st)delete st[k];ol.querySelectorAll('li').forEach(l=>{l.classList.remove('ok','no');l.querySelector('.xq-ans').classList.remove('show');l.querySelector('.xq-fb').textContent='';l.querySelectorAll('input').forEach(x=>{x.checked=false;if(x.type==='text')x.value=''});l.querySelectorAll('label').forEach(x=>x.classList.remove('right','wrong'))});upd()};
+    upd();
+  }
+  window.xqRender=render;
+  /* click-to-zoom for lecture figures */
+  document.addEventListener('click',e=>{const img=e.target.closest('.figs img');if(!img)return;let d=document.querySelector('dialog.zoom');
+    if(!d){d=document.createElement('dialog');d.className='zoom';d.innerHTML='<img alt=""><p></p>';d.onclick=()=>d.close();document.body.appendChild(d)}
+    d.querySelector('img').src=img.src;d.querySelector('img').alt=img.alt;d.querySelector('p').textContent=img.alt;d.showModal()});
+})();
+
+const SQ={"feedback": [{"id": "fb0", "src": "Feedback resistor", "q": "The feedback resistor in an op amp circuit connects…", "opts": ["+ input to ground", "the output back to the − input", "the input source to +", "VDD to the output"], "c": [1], "a": "the output back to the − input", "e": "Output → − input. On our board, R12."}, {"id": "fb1", "src": "Feedback resistor", "q": "Why is it called <b>negative</b> feedback?", "opts": ["The voltage is negative", "It goes to the − input and opposes any change in the output", "The resistor has negative resistance", "It reduces the supply"], "c": [1], "a": "It goes to the − input and opposes any change in the output", "e": "Like a thermostat: if the output rises too far, the feedback pulls it back."}, {"id": "fb2", "src": "Feedback resistor", "q": "Non-inverting amp, Rf = 100 kΩ, Rg = 10 kΩ. Gain?", "a": "11", "e": "1 + 100/10 = 11."}, {"id": "fb3", "src": "Feedback resistor", "q": "Inverting amp, Rf = 100 kΩ, Rin = 10 kΩ. Gain?", "a": "-10", "e": "−100/10 = −10."}, {"id": "fb4", "src": "Feedback resistor", "q": "Without any feedback resistor, an op amp with V+ slightly above V− gives…", "opts": ["Exactly V+", "An output stuck near the positive rail (comparator)", "0 V", "V+ × 2"], "c": [1], "a": "An output stuck near the positive rail (comparator)", "e": "Open-loop gain ≈ 100,000 → saturates."}], "p1": [{"id": "p1q0", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Which capacitor is the super capacitor?", "opts": ["C1 10 µF", "C6 100 nF", "C8 470 mF", "C2 470 µF"], "c": [2], "a": "C8 470 mF", "e": "470 mF = 0.47 F, about 1000× bigger than C2."}, {"id": "p1q1", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Time constant of R17 (240 Ω) charging C8 (0.47 F)? Answer in s.", "a": "112.8 s", "e": "τ = RC = 240 × 0.47 = 112.8 s, so it takes several minutes (≈5τ) to charge fully."}, {"id": "p1q2", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Why is there a 100 nF capacitor right next to the 470 µF one?", "opts": ["They are the same, it's a spare", "Small caps react to fast spikes, big caps to slow dips", "To make a filter for the ADC", "To store the program"], "c": [1], "a": "Small caps react to fast spikes, big caps to slow dips", "e": "Different sizes cover different speeds of disturbance."}], "p2": [{"id": "p2q0", "src": "Piece 2 · AVDD filter and the R6/R7 divider (ADC input AIN13)", "q": "AVDD = 4.9 V. Voltage at TP2? Answer in V.", "a": "3.517 V", "e": "4.9 × 150/209 = 3.517 V."}, {"id": "p2q1", "src": "Piece 2 · AVDD filter and the R6/R7 divider (ADC input AIN13)", "q": "What do L1 and C3 do?", "opts": ["Amplify AVDD", "Filter noise so AVDD is a clean supply for the analog circuits", "Store the clock time", "Detect USB devices"], "c": [1], "a": "Filter noise so AVDD is a clean supply for the analog circuits", "e": "An inductor blocks fast changes, the capacitor shunts them to ground: a low-pass filter."}], "p3": [{"id": "p3q0", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "R1 = 9.1 kΩ ∥ R2 = 13 kΩ. Combined? Answer in kΩ.", "a": "5.353 kΩ", "e": "9.1 × 13/(9.1 + 13) = 5.353 kΩ."}, {"id": "p3q1", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "With R_top = 5.353 kΩ and R_bottom = 7.244 kΩ from 5 V, what is TP1? Answer in V.", "a": "2.875 V", "e": "5 × 7.244/12.597 = 2.875 V."}, {"id": "p3q2", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "Why are R3, R4, R5 in parallel?", "opts": ["They are in a row", "All three connect between the same two nodes: TP1 and GND", "They carry the same current", "They have the same value"], "c": [1], "a": "All three connect between the same two nodes: TP1 and GND", "e": "Parallel = same two nodes = same voltage."}], "p4": [{"id": "p4q0", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "Which pin is CC1 measured on?", "opts": ["PF2/AIN12", "PF3/AIN13", "PF4/AIN14", "PF5/AIN15"], "c": [2], "a": "PF4/AIN14", "e": "AIN14 = PF4 = CC1 (ADC0_MUXPOS = 14)."}, {"id": "p4q1", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "P$38 is…", "opts": ["Port A bit 38", "The 38th leg of the chip package, which is PA5", "A 38 Ω resistor", "The 38th line of code"], "c": [1], "a": "The 38th leg of the chip package, which is PA5", "e": "P$ numbers are physical pins."}, {"id": "p4q2", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "Which pins does the crystal connect to?", "opts": ["PA0/PA1", "PF0/TOSC1 and PF1/TOSC2", "PE0/PE1", "UPDI"], "c": [1], "a": "PF0/TOSC1 and PF1/TOSC2", "e": "TOSC = timer oscillator pins for the 32.768 kHz crystal."}], "p5": [{"id": "p5q0", "src": "Piece 5 · J2 programming header, R15 and the CLK test point", "q": "Which J2 pin carries the programming signal?", "opts": ["P2", "P3", "P4 (UPDI)", "None"], "c": [2], "a": "P4 (UPDI)", "e": "P4 goes to UPDI, P$30."}, {"id": "p5q1", "src": "Piece 5 · J2 programming header, R15 and the CLK test point", "q": "R15 connects UPDI to VDD. What kind of resistor is that?", "opts": ["Pull-down", "Pull-up", "Current-limiting for an LED", "Feedback"], "c": [1], "a": "Pull-up", "e": "To VDD = pull-up."}], "p6": [{"id": "p6q0", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "Q5 drives which LEDs?", "opts": ["Digit 1", "The ALR LED", "D2–D7", "The USB LED"], "c": [2], "a": "D2–D7", "e": "Q5's collector feeds the anodes of D2–D7."}, {"id": "p6q1", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "Why is there a 1 kΩ resistor in each base?", "opts": ["To limit base current from the port pin", "To make a voltage divider for the ADC", "To pull the base up", "Decoration"], "c": [0], "a": "To limit base current from the port pin", "e": "Without it the base–emitter junction would draw too much current from the pin."}, {"id": "p6q2", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "PORTC_OUT = 0b11111110. Which transistor is on?", "opts": ["Q1", "Q4", "Q5", "All"], "c": [2], "a": "Q5", "e": "Only PC0 is 0, and PC0 drives Q5."}], "p7": [{"id": "p7q0", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "D2 is on which port bit?", "opts": ["PA0", "PA2", "PA5", "PC5"], "c": [2], "a": "PA5", "e": "D2 = S5 → PA5 (pin 38)."}, {"id": "p7q1", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "PA0 is shared by…", "opts": ["Segment a and D2", "The decimal point (DP) and D7", "Segment g and D6", "Nothing"], "c": [1], "a": "The decimal point (DP) and D7", "e": "RP2 row 8 feeds DP on the display and D7 (S0)."}, {"id": "p7q2", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "Why 220 Ω in series with each segment?", "opts": ["To limit LED current", "To pull the pin up", "To divide the voltage for the ADC", "To filter noise"], "c": [0], "a": "To limit LED current", "e": "An LED with no series resistor would draw too much current and burn."}], "p8": [{"id": "p8q0", "src": "Piece 8 · Q6: the USB power switch (p-MOSFET) and R8", "q": "Q6 is a p-MOSFET. What turns it on?", "opts": ["PC5 = 1", "PC5 = 0", "PA5 = 0", "CC1 = 5 V"], "c": [1], "a": "PC5 = 0", "e": "p-channel: gate low relative to the source → on."}, {"id": "p8q1", "src": "Piece 8 · Q6: the USB power switch (p-MOSFET) and R8", "q": "Where does Q6's drain go?", "opts": ["GND", "VBUS of the USB-C socket", "The ADC", "The buzzer"], "c": [1], "a": "VBUS of the USB-C socket", "e": "It feeds VBUS, the power pin of the port."}], "p9": [{"id": "p9q0", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "Pull-up 22 kΩ to 5 V, pull-down 5.1 kΩ. CC voltage? Answer in V.", "a": "0.941 V", "e": "5 × 5.1/(22 + 5.1) = 0.941 V."}, {"id": "p9q1", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "CC1 = 5.0 V and CC2 = 5.0 V. What's plugged in?", "opts": ["A phone", "Nothing", "An active cable", "Two phones"], "c": [1], "a": "Nothing", "e": "Nothing pulls either line down."}, {"id": "p9q2", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "R9 and R10 are…", "opts": ["Pull-downs inside the phone", "Pull-ups on our board (the source)", "Current-sense resistors", "LED resistors"], "c": [1], "a": "Pull-ups on our board (the source)", "e": "Source = pull-up Rp; sink = pull-down Rd."}], "p10": [{"id": "p10q0", "src": "Piece 10 · R14 and D8: the “USB ON” light", "q": "D8 is on but no phone is connected. What's wrong?", "opts": ["Nothing", "PC5 is 0 (Q6 on) without a device", "PA5 is 0", "R9 is missing"], "c": [1], "a": "PC5 is 0 (Q6 on) without a device", "e": "D8 follows VBUS, so the program turned the port on without detecting a device."}, {"id": "p10q1", "src": "Piece 10 · R14 and D8: the “USB ON” light", "q": "LED current with 5 V, LED drop 2 V and R14 = 1.1 kΩ? Answer in mA.", "a": "2.73 mA", "e": "(5 − 2)/1100 = 2.73 mA."}], "p11": [{"id": "p11q0", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "SW3 (DOWN) is pressed. Which bit of PORTE_IN is 0?", "opts": ["bit 0", "bit 1", "bit 2", "bit 3"], "c": [2], "a": "bit 2", "e": "DOWN = PE2."}, {"id": "p11q1", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "Why don't you see pull-up resistors next to the switches?", "opts": ["They're not needed", "They are inside the ATmega4809, turned on in software", "They're on the back of the board", "The switches have them built in"], "c": [1], "a": "They are inside the ATmega4809, turned on in software", "e": "PINnCTRL bit 3 (PULLUPEN) enables the internal pull-up."}, {"id": "p11q2", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "To turn the alarm LED D9 on you write…", "opts": ["PORTE_OUT bit 3 = 0", "PORTE_OUT bit 3 = 1", "PORTA_OUT = 0", "PORTC_OUT bit 3 = 0"], "c": [1], "a": "PORTE_OUT bit 3 = 1", "e": "D9 goes from PE3 through R16 to ground: a high pin pushes current through it."}], "p12": [{"id": "p12q0", "src": "Piece 12 · X1 crystal with C4 and C5", "q": "How many ticks per second does the crystal give? (whole number)", "a": "32768", "e": "32.768 kHz = 32,768 = 2^15."}, {"id": "p12q1", "src": "Piece 12 · X1 crystal with C4 and C5", "q": "What are C4 and C5 for?", "opts": ["Power supply filtering", "Load capacitors so the crystal oscillates at the right frequency", "To block DC from the ADC", "To store the time"], "c": [1], "a": "Load capacitors so the crystal oscillates at the right frequency", "e": "Crystals are specified with a load capacitance."}], "p13": [{"id": "p13q0", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "Charging current 0.8 A. Op amp output? Answer in V.", "a": "1.824 V", "e": "0.8 × 0.07 × 32.58 = 1.824 V."}, {"id": "p13q1", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "Which resistor is the feedback resistor?", "opts": ["R11", "R12", "R13", "R9"], "c": [1], "a": "R12", "e": "R12 connects the output back to the − input."}, {"id": "p13q2", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "If R13 were changed to 15 kΩ, the gain would…", "opts": ["Go up", "Go down (to 1 + 150/15 = 11)", "Stay the same", "Become negative"], "c": [1], "a": "Go down (to 1 + 150/15 = 11)", "e": "Bigger R13 means a bigger share of Vout is fed back, so less gain."}], "__all": [{"id": "fb0", "src": "Feedback resistor", "q": "The feedback resistor in an op amp circuit connects…", "opts": ["+ input to ground", "the output back to the − input", "the input source to +", "VDD to the output"], "c": [1], "a": "the output back to the − input", "e": "Output → − input. On our board, R12."}, {"id": "fb1", "src": "Feedback resistor", "q": "Why is it called <b>negative</b> feedback?", "opts": ["The voltage is negative", "It goes to the − input and opposes any change in the output", "The resistor has negative resistance", "It reduces the supply"], "c": [1], "a": "It goes to the − input and opposes any change in the output", "e": "Like a thermostat: if the output rises too far, the feedback pulls it back."}, {"id": "fb2", "src": "Feedback resistor", "q": "Non-inverting amp, Rf = 100 kΩ, Rg = 10 kΩ. Gain?", "a": "11", "e": "1 + 100/10 = 11."}, {"id": "fb3", "src": "Feedback resistor", "q": "Inverting amp, Rf = 100 kΩ, Rin = 10 kΩ. Gain?", "a": "-10", "e": "−100/10 = −10."}, {"id": "fb4", "src": "Feedback resistor", "q": "Without any feedback resistor, an op amp with V+ slightly above V− gives…", "opts": ["Exactly V+", "An output stuck near the positive rail (comparator)", "0 V", "V+ × 2"], "c": [1], "a": "An output stuck near the positive rail (comparator)", "e": "Open-loop gain ≈ 100,000 → saturates."}, {"id": "p1q0", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Which capacitor is the super capacitor?", "opts": ["C1 10 µF", "C6 100 nF", "C8 470 mF", "C2 470 µF"], "c": [2], "a": "C8 470 mF", "e": "470 mF = 0.47 F, about 1000× bigger than C2."}, {"id": "p1q1", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Time constant of R17 (240 Ω) charging C8 (0.47 F)? Answer in s.", "a": "112.8 s", "e": "τ = RC = 240 × 0.47 = 112.8 s, so it takes several minutes (≈5τ) to charge fully."}, {"id": "p1q2", "src": "Piece 1 · Power in: J1, VDD and the big capacitors", "q": "Why is there a 100 nF capacitor right next to the 470 µF one?", "opts": ["They are the same, it's a spare", "Small caps react to fast spikes, big caps to slow dips", "To make a filter for the ADC", "To store the program"], "c": [1], "a": "Small caps react to fast spikes, big caps to slow dips", "e": "Different sizes cover different speeds of disturbance."}, {"id": "p2q0", "src": "Piece 2 · AVDD filter and the R6/R7 divider (ADC input AIN13)", "q": "AVDD = 4.9 V. Voltage at TP2? Answer in V.", "a": "3.517 V", "e": "4.9 × 150/209 = 3.517 V."}, {"id": "p2q1", "src": "Piece 2 · AVDD filter and the R6/R7 divider (ADC input AIN13)", "q": "What do L1 and C3 do?", "opts": ["Amplify AVDD", "Filter noise so AVDD is a clean supply for the analog circuits", "Store the clock time", "Detect USB devices"], "c": [1], "a": "Filter noise so AVDD is a clean supply for the analog circuits", "e": "An inductor blocks fast changes, the capacitor shunts them to ground: a low-pass filter."}, {"id": "p3q0", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "R1 = 9.1 kΩ ∥ R2 = 13 kΩ. Combined? Answer in kΩ.", "a": "5.353 kΩ", "e": "9.1 × 13/(9.1 + 13) = 5.353 kΩ."}, {"id": "p3q1", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "With R_top = 5.353 kΩ and R_bottom = 7.244 kΩ from 5 V, what is TP1? Answer in V.", "a": "2.875 V", "e": "5 × 7.244/12.597 = 2.875 V."}, {"id": "p3q2", "src": "Piece 3 · The TP1 resistor network (Lab 3)", "q": "Why are R3, R4, R5 in parallel?", "opts": ["They are in a row", "All three connect between the same two nodes: TP1 and GND", "They carry the same current", "They have the same value"], "c": [1], "a": "All three connect between the same two nodes: TP1 and GND", "e": "Parallel = same two nodes = same voltage."}, {"id": "p4q0", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "Which pin is CC1 measured on?", "opts": ["PF2/AIN12", "PF3/AIN13", "PF4/AIN14", "PF5/AIN15"], "c": [2], "a": "PF4/AIN14", "e": "AIN14 = PF4 = CC1 (ADC0_MUXPOS = 14)."}, {"id": "p4q1", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "P$38 is…", "opts": ["Port A bit 38", "The 38th leg of the chip package, which is PA5", "A 38 Ω resistor", "The 38th line of code"], "c": [1], "a": "The 38th leg of the chip package, which is PA5", "e": "P$ numbers are physical pins."}, {"id": "p4q2", "src": "Piece 4 · The microcontroller U1: pin names vs pin numbers", "q": "Which pins does the crystal connect to?", "opts": ["PA0/PA1", "PF0/TOSC1 and PF1/TOSC2", "PE0/PE1", "UPDI"], "c": [1], "a": "PF0/TOSC1 and PF1/TOSC2", "e": "TOSC = timer oscillator pins for the 32.768 kHz crystal."}, {"id": "p5q0", "src": "Piece 5 · J2 programming header, R15 and the CLK test point", "q": "Which J2 pin carries the programming signal?", "opts": ["P2", "P3", "P4 (UPDI)", "None"], "c": [2], "a": "P4 (UPDI)", "e": "P4 goes to UPDI, P$30."}, {"id": "p5q1", "src": "Piece 5 · J2 programming header, R15 and the CLK test point", "q": "R15 connects UPDI to VDD. What kind of resistor is that?", "opts": ["Pull-down", "Pull-up", "Current-limiting for an LED", "Feedback"], "c": [1], "a": "Pull-up", "e": "To VDD = pull-up."}, {"id": "p6q0", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "Q5 drives which LEDs?", "opts": ["Digit 1", "The ALR LED", "D2–D7", "The USB LED"], "c": [2], "a": "D2–D7", "e": "Q5's collector feeds the anodes of D2–D7."}, {"id": "p6q1", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "Why is there a 1 kΩ resistor in each base?", "opts": ["To limit base current from the port pin", "To make a voltage divider for the ADC", "To pull the base up", "Decoration"], "c": [0], "a": "To limit base current from the port pin", "e": "Without it the base–emitter junction would draw too much current from the pin."}, {"id": "p6q2", "src": "Piece 6 · Q1–Q5: the PNP switches and RP1", "q": "PORTC_OUT = 0b11111110. Which transistor is on?", "opts": ["Q1", "Q4", "Q5", "All"], "c": [2], "a": "Q5", "e": "Only PC0 is 0, and PC0 drives Q5."}, {"id": "p7q0", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "D2 is on which port bit?", "opts": ["PA0", "PA2", "PA5", "PC5"], "c": [2], "a": "PA5", "e": "D2 = S5 → PA5 (pin 38)."}, {"id": "p7q1", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "PA0 is shared by…", "opts": ["Segment a and D2", "The decimal point (DP) and D7", "Segment g and D6", "Nothing"], "c": [1], "a": "The decimal point (DP) and D7", "e": "RP2 row 8 feeds DP on the display and D7 (S0)."}, {"id": "p7q2", "src": "Piece 7 · D1 display, LEDs D2–D7 and RP2", "q": "Why 220 Ω in series with each segment?", "opts": ["To limit LED current", "To pull the pin up", "To divide the voltage for the ADC", "To filter noise"], "c": [0], "a": "To limit LED current", "e": "An LED with no series resistor would draw too much current and burn."}, {"id": "p8q0", "src": "Piece 8 · Q6: the USB power switch (p-MOSFET) and R8", "q": "Q6 is a p-MOSFET. What turns it on?", "opts": ["PC5 = 1", "PC5 = 0", "PA5 = 0", "CC1 = 5 V"], "c": [1], "a": "PC5 = 0", "e": "p-channel: gate low relative to the source → on."}, {"id": "p8q1", "src": "Piece 8 · Q6: the USB power switch (p-MOSFET) and R8", "q": "Where does Q6's drain go?", "opts": ["GND", "VBUS of the USB-C socket", "The ADC", "The buzzer"], "c": [1], "a": "VBUS of the USB-C socket", "e": "It feeds VBUS, the power pin of the port."}, {"id": "p9q0", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "Pull-up 22 kΩ to 5 V, pull-down 5.1 kΩ. CC voltage? Answer in V.", "a": "0.941 V", "e": "5 × 5.1/(22 + 5.1) = 0.941 V."}, {"id": "p9q1", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "CC1 = 5.0 V and CC2 = 5.0 V. What's plugged in?", "opts": ["A phone", "Nothing", "An active cable", "Two phones"], "c": [1], "a": "Nothing", "e": "Nothing pulls either line down."}, {"id": "p9q2", "src": "Piece 9 · J3 USB-C socket and the CC pull-ups R9, R10", "q": "R9 and R10 are…", "opts": ["Pull-downs inside the phone", "Pull-ups on our board (the source)", "Current-sense resistors", "LED resistors"], "c": [1], "a": "Pull-ups on our board (the source)", "e": "Source = pull-up Rp; sink = pull-down Rd."}, {"id": "p10q0", "src": "Piece 10 · R14 and D8: the “USB ON” light", "q": "D8 is on but no phone is connected. What's wrong?", "opts": ["Nothing", "PC5 is 0 (Q6 on) without a device", "PA5 is 0", "R9 is missing"], "c": [1], "a": "PC5 is 0 (Q6 on) without a device", "e": "D8 follows VBUS, so the program turned the port on without detecting a device."}, {"id": "p10q1", "src": "Piece 10 · R14 and D8: the “USB ON” light", "q": "LED current with 5 V, LED drop 2 V and R14 = 1.1 kΩ? Answer in mA.", "a": "2.73 mA", "e": "(5 − 2)/1100 = 2.73 mA."}, {"id": "p11q0", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "SW3 (DOWN) is pressed. Which bit of PORTE_IN is 0?", "opts": ["bit 0", "bit 1", "bit 2", "bit 3"], "c": [2], "a": "bit 2", "e": "DOWN = PE2."}, {"id": "p11q1", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "Why don't you see pull-up resistors next to the switches?", "opts": ["They're not needed", "They are inside the ATmega4809, turned on in software", "They're on the back of the board", "The switches have them built in"], "c": [1], "a": "They are inside the ATmega4809, turned on in software", "e": "PINnCTRL bit 3 (PULLUPEN) enables the internal pull-up."}, {"id": "p11q2", "src": "Piece 11 · SW1–SW3 buttons, D9 alarm LED and the buzzer LS1", "q": "To turn the alarm LED D9 on you write…", "opts": ["PORTE_OUT bit 3 = 0", "PORTE_OUT bit 3 = 1", "PORTA_OUT = 0", "PORTC_OUT bit 3 = 0"], "c": [1], "a": "PORTE_OUT bit 3 = 1", "e": "D9 goes from PE3 through R16 to ground: a high pin pushes current through it."}, {"id": "p12q0", "src": "Piece 12 · X1 crystal with C4 and C5", "q": "How many ticks per second does the crystal give? (whole number)", "a": "32768", "e": "32.768 kHz = 32,768 = 2^15."}, {"id": "p12q1", "src": "Piece 12 · X1 crystal with C4 and C5", "q": "What are C4 and C5 for?", "opts": ["Power supply filtering", "Load capacitors so the crystal oscillates at the right frequency", "To block DC from the ADC", "To store the time"], "c": [1], "a": "Load capacitors so the crystal oscillates at the right frequency", "e": "Crystals are specified with a load capacitance."}, {"id": "p13q0", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "Charging current 0.8 A. Op amp output? Answer in V.", "a": "1.824 V", "e": "0.8 × 0.07 × 32.58 = 1.824 V."}, {"id": "p13q1", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "Which resistor is the feedback resistor?", "opts": ["R11", "R12", "R13", "R9"], "c": [1], "a": "R12", "e": "R12 connects the output back to the − input."}, {"id": "p13q2", "src": "Piece 13 · U2 op amp: the current sensor (R11, R12, R13, C7)", "q": "If R13 were changed to 15 kΩ, the gain would…", "opts": ["Go up", "Go down (to 1 + 150/15 = 11)", "Stay the same", "Become negative"], "c": [1], "a": "Go down (to 1 + 150/15 = 11)", "e": "Bigger R13 means a bigger share of Vout is fed back, so less gain."}]};
+document.querySelectorAll('.xq[data-set]').forEach(h=>xqRender(h,SQ[h.dataset.set],'ese123-schem-'+h.dataset.set));
+
+</script>
+</body>
+</html>
