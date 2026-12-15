@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ESE 123 Board Schematic, Piece by Piece</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: one reading column, each lab section = explanation + a live instrument panel (scope screens stay dark like the real DSO-X) */
+:root{
+  --bg:#eceff3; --panel:#ffffff; --ink:#17212b; --muted:#56636f; --line:#d2d8df;
+  --accent:#1d5bb8; --accent-soft:#dfe8f7; --warn:#b4480f; --warn-soft:#fbe9df; --ok:#17803d;
+  --ch1:#a87b00; --ch2:#11804a;
+  --scr:#0a1017; --grid:#26323f; --grid2:#3a4858; --c1s:#f3d417; --c2s:#3ddc6f; --curs:#e8eef5; --hl:rgba(120,180,255,.20); --part:rgba(255,140,60,.22);
+  --f-display:"Barlow Semi Condensed","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1319; --panel:#151c24; --ink:#e4e9ee; --muted:#97a3af; --line:#2a343f;
+  --accent:#74a9ff; --accent-soft:#1b2a40; --warn:#ff9a62; --warn-soft:#3a2216; --ok:#4fd27f;
+  --ch1:#f2cf4a; --ch2:#4fdc86; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:16px;line-height:1.6;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 64px}
+.wrap{max-width:920px;margin:0 auto}
+h1,h2,h3{font-family:var(--f-display);line-height:1.12;text-wrap:balance;margin:0}
+h1{font-size:clamp(2.2rem,6vw,3.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.6rem,4vw,2.1rem);font-weight:700}
+h3{font-size:1.25rem;font-weight:600}
+p{margin:0;max-width:68ch}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.eyebrow{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+header.hero{padding-block:40px 24px;display:grid;gap:14px}
+.hero .lede{font-size:1.1rem;color:var(--muted)}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+nav.toc a{font-family:var(--f-mono);font-size:.8rem;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--panel);padding:6px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);color:var(--accent)}
+section.lab{padding-block:40px 8px;border-top:1px solid var(--line);display:grid;gap:18px}
+.steps-tag{font-family:var(--f-mono);font-size:.78rem;color:var(--accent)}
+.stack{display:grid;gap:12px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;display:grid;gap:12px;min-width:0}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:760px){.two{grid-template-columns:1fr}}
+canvas.scope{width:100%;aspect-ratio:10/8;display:block;border-radius:6px;background:var(--scr)}
+canvas.plot{width:100%;aspect-ratio:16/9;display:block}
+canvas.wide{width:100%;aspect-ratio:3/1;display:block;border-radius:6px;background:var(--scr)}
+.bezel{background:#1c232c;border-radius:10px;padding:10px;display:grid;gap:8px}
+.bezel .strip{display:flex;flex-wrap:wrap;gap:6px 14px;font-family:var(--f-mono);font-size:.78rem;color:#c9d3dd}
+.strip .c1{color:#f3d417}.strip .c2{color:#3ddc6f}
+.ctrls{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.ctrls label{display:grid;gap:4px;font-size:.8rem;color:var(--muted);font-family:var(--f-mono)}
+select,input[type=number]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+button{font:inherit;font-size:.88rem;font-family:var(--f-mono);padding:7px 12px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+button.on{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+button.key{background:#2b3440;color:#e7edf3;border-color:#3d4855}
+button.key.auto{background:#3b6fd1;border-color:#3b6fd1}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.readout{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-family:var(--f-mono);font-size:.88rem;font-variant-numeric:tabular-nums}
+.readout dt{color:var(--muted)}.readout dd{margin:0}
+.readout .hot{color:var(--accent);font-weight:600}
+.msg{font-size:.9rem;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.msg.warn{background:var(--warn-soft);color:var(--ink);border-left:3px solid var(--warn)}
+.why{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.why .panel h3{font-size:1.08rem}
+.why .panel p{font-size:.95rem}
+.formula{font-family:var(--f-mono);font-size:1.15rem;padding:10px 14px;background:var(--bg);border-radius:8px;border:1px dashed var(--line);overflow-x:auto}
+.tblwrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+th{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.num{font-family:var(--f-mono);font-variant-numeric:tabular-nums;text-align:right}
+tr.cur td{background:var(--accent-soft)}
+.freqs{display:flex;flex-wrap:wrap;gap:6px}
+.freqs button{padding:5px 9px;font-size:.8rem}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-family:var(--f-mono);font-size:.8rem;color:var(--muted)}
+.sw{display:inline-block;width:12px;height:3px;vertical-align:middle;margin-right:6px;border-radius:2px}
+svg text{font-family:var(--f-mono)}
+.schem .wire{stroke:var(--ink);stroke-width:2;fill:none}
+.schem .lbl{fill:var(--ink);font-size:11px}
+.schem .sub{fill:var(--muted);font-size:10px}
+.schem .p1{fill:var(--ch1);font-size:11px;font-weight:600}
+.schem .p2{fill:var(--ch2);font-size:11px;font-weight:600}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.part{display:grid;gap:4px;justify-items:start;text-align:left;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);font-family:var(--f-body);font-size:.85rem}
+.part.on{border-color:var(--accent);background:var(--accent-soft);color:var(--ink)}
+.part b{font-family:var(--f-mono);font-size:.8rem}
+.part svg{width:100%;height:40px}
+.detail{display:grid;gap:8px}
+ol.flow{margin:0;padding-left:1.3em;display:grid;gap:6px;max-width:68ch}
+.small{font-size:.86rem;color:var(--muted)}
+.pill{display:inline-block;font-family:var(--f-mono);font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--accent-soft);color:var(--accent)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+@media (prefers-reduced-motion: reduce){*{scroll-behavior:auto}}
+.labnav{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-family:var(--f-mono);font-size:.75rem;color:var(--muted)}
+.labnav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:99px;padding:3px 10px;background:var(--panel)}
+.labnav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px;align-content:start;min-width:0}
+.fcard h3{font-size:1.05rem}
+.fcard .eq{font-family:var(--f-mono);font-size:1.12rem;padding:8px 10px;background:var(--bg);border-radius:6px;overflow-x:auto;white-space:pre}
+.fcard .when{font-size:.92rem}
+.fcard .vars{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;font-size:.85rem;margin:0}
+.fcard .vars dt{font-family:var(--f-mono);color:var(--accent)}
+.fcard .vars dd{margin:0;color:var(--muted)}
+.fcard .ex{font-size:.86rem;border-top:1px dashed var(--line);padding-top:8px}
+.fcard .ex b{font-family:var(--f-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-right:6px}
+.stepper{display:flex;flex-wrap:wrap;gap:6px}
+.stepper button{padding:5px 10px;font-size:.8rem}
+.qlist{margin:0;padding-left:1.3em;display:grid;gap:8px;max-width:72ch}
+.qlist li span{color:var(--muted);font-size:.9rem;display:block}
+.psu{background:#1c232c;border-radius:10px;padding:12px;display:grid;gap:8px;color:#d9e2ea;font-family:var(--f-mono)}
+.psu .lcd{background:#0d1a24;border-radius:6px;padding:10px 12px;display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:baseline}
+.psu .big{font-size:1.7rem;color:#5ee08a;font-variant-numeric:tabular-nums}
+.psu .st{font-size:.8rem;padding:2px 8px;border-radius:4px;background:#26323f}
+.psu .st.cc{background:#c2410c;color:#fff}.psu .st.cv{background:#17803d;color:#fff}.psu .st.off{background:#3a4552;color:#aab}
+.plist{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:pq}
+.plist li{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 16px;display:grid;gap:8px;counter-increment:pq}
+.plist .q::before{content:"Q" counter(pq) ". ";font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.plist details summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--accent)}
+.plist details[open] summary{margin-bottom:6px}
+.plist .ans{font-weight:700}
+.plist .work{font-size:.92rem;color:var(--muted)}
+/* xq: self-check quiz used by the lecture page and the lab "Lecture & exam practice" sections */
+.xq-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-family:var(--f-mono);font-size:.85rem}
+.xq-bar .xq-meter{flex:1;min-width:140px;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.xq-bar .xq-meter i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+ol.xq-list{list-style:none;margin:0;padding:0;display:grid;gap:12px;counter-reset:xq}
+ol.xq-list>li{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:10px;counter-increment:xq}
+ol.xq-list>li.ok{border-left-color:var(--ok)}
+ol.xq-list>li.no{border-left-color:var(--warn)}
+.xq-src{font-family:var(--f-mono);font-size:.72rem;color:var(--muted);letter-spacing:.04em}
+.xq-src::before{content:"Q" counter(xq) " · ";color:var(--accent);font-weight:600}
+.xq-q{max-width:72ch}
+.xq-q pre,.xq-e pre{font-family:var(--f-mono);font-size:.82rem;background:var(--scr);color:#dfe7ef;padding:10px 12px;border-radius:8px;overflow-x:auto;margin:6px 0}
+.xq-q code,.xq-e code{font-family:var(--f-mono);font-size:.88em}
+.xq-q img{max-width:min(100%,420px);border-radius:8px;border:1px solid var(--line);display:block;margin-top:8px;background:#fff}
+.xq-q ul{margin:6px 0 0;padding-left:1.2em}
+.xq-opts{display:grid;gap:6px}
+.xq-opts label{display:flex;gap:8px;align-items:flex-start;padding:7px 10px;border:1px solid var(--line);border-radius:8px;cursor:pointer;background:var(--bg)}
+.xq-opts label:hover{border-color:var(--accent)}
+.xq-opts label.right{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 14%,var(--panel))}
+.xq-opts label.wrong{border-color:var(--warn);background:var(--warn-soft)}
+.xq-opts input{margin-top:5px;accent-color:var(--accent)}
+.xq-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.xq-row input[type=text]{font:inherit;font-family:var(--f-mono);font-size:.9rem;padding:6px 8px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:150px}
+.xq-fb{font-family:var(--f-mono);font-size:.85rem}
+.xq-fb.ok{color:var(--ok)}.xq-fb.no{color:var(--warn)}
+.xq-ans{display:none;gap:6px;padding:10px 12px;border-radius:8px;background:var(--accent-soft)}
+.xq-ans.show{display:grid}
+.xq-ans b.xq-a{font-family:var(--f-mono)}
+.xq-e{font-size:.93rem;white-space:pre-line}
+.xq-self{display:flex;gap:6px;flex-wrap:wrap}
+/* lecture figures */
+.figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.figs figure{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:grid}
+.figs figure img{width:100%;height:auto;display:block;cursor:zoom-in;background:#222}
+.figs figcaption{font-size:.86rem;padding:8px 10px;color:var(--muted)}
+.figs.more figure img{aspect-ratio:4/3;object-fit:cover}
+dialog.zoom{border:none;padding:0;background:transparent;max-width:96vw;max-height:94vh}
+dialog.zoom::backdrop{background:rgba(0,0,0,.82)}
+dialog.zoom img{max-width:96vw;max-height:90vh;display:block;border-radius:8px}
+dialog.zoom p{color:#eee;font-size:.9rem;margin:6px 0 0;max-width:none}
+ol.steps{margin:0;padding-left:1.4em;display:grid;gap:8px;max-width:72ch}
+ol.steps li::marker{font-family:var(--f-mono);color:var(--accent);font-weight:600}
+.ex{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;display:grid;gap:8px}
+.ex h3::before{content:"Worked example · ";color:var(--accent);font-family:var(--f-mono);font-size:.8rem;font-weight:400}
+.ex ol{margin:0;padding-left:1.3em;display:grid;gap:4px;font-family:var(--f-mono);font-size:.9rem}
+.ex .res{font-family:var(--f-mono);font-weight:600;color:var(--accent)}
+.labchips{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.labchips a{font-family:var(--f-mono);font-size:.78rem;text-decoration:none;padding:3px 10px;border-radius:99px;background:var(--accent-soft);color:var(--accent);border:1px solid transparent}
+.labchips a:hover{border-color:var(--accent)}
+details.raw{background:var(--panel);border:1px dashed var(--line);border-radius:10px;padding:10px 14px}
+details.raw summary{cursor:pointer;font-family:var(--f-mono);font-size:.85rem;color:var(--muted)}
+details.raw .rawtxt{margin-top:10px;font-size:.9rem;display:grid;gap:2px}
+details.raw .rawtxt h4{font-family:var(--f-display);font-size:1.05rem;margin:10px 0 2px}
+details.raw .rawtxt p{max-width:none}
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:8px}
+.tocgrid a{display:grid;gap:2px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 12px}
+.tocgrid a:hover{border-color:var(--accent)}
+.tocgrid a small{font-family:var(--f-mono);font-size:.72rem;color:var(--muted)}
+.leclinks{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.leclinks a{display:grid;gap:4px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.leclinks a:hover{border-color:var(--accent)}
+.leclinks a b{font-family:var(--f-display);font-size:1.08rem}
+.leclinks a span{font-size:.88rem;color:var(--muted)}
+.leclinks img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:6px;background:#2a2f36}
+nav.labnav a.lec{font-weight:600}
+
+svg.sch{width:100%;max-width:620px;height:auto;display:block;margin:14px auto;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.sch .w{stroke:var(--ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.sch .rail{stroke:var(--warn);stroke-width:3}.sch .thick{stroke-width:3.5}.sch .dash{stroke-dasharray:6 5}
+.sch .fill{fill:var(--ink)}.sch .part{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+.sch .chip{fill:none;stroke:var(--muted);stroke-width:1.5;stroke-dasharray:5 4}
+.sch .pin{fill:var(--accent);stroke:none}.sch .pin+text,.sch text.b.mid{fill:var(--ink)}
+.sch rect.pin + text{fill:#fff}
+.sch .led{fill:#e5484d;stroke:#e5484d}.sch .ray{stroke:#e5484d}
+.sch .cur{stroke:var(--ch2,#2f9e44);stroke-width:3;marker-end:none;stroke-dasharray:4 6;animation:flow 1s linear infinite;fill:none}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.sch .lbl{font:13px var(--f-body);fill:var(--ink)}.sch .lbl.b{font-weight:700}.sch .lbl.mid{text-anchor:middle}
+.sch .lbl.hi{fill:var(--accent);font-weight:700}.sch .small2{font-size:11px;fill:var(--muted)}
+.simrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:6px 0}.regname{font-family:var(--f-mono);min-width:96px}
+.bit{font:600 14px var(--f-mono);width:34px;height:40px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.bit small{font-size:9px;color:var(--muted);font-weight:400}.bit.z{background:var(--accent);color:#fff;border-color:var(--accent)}.bit.z small{color:#fff}
+.board{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;background:#111418;border-radius:12px;padding:14px;margin:10px 0}
+#digits{display:flex;gap:8px}.dg{text-align:center;color:#8a929c;font:11px var(--f-mono)}.dg svg{width:58px;height:92px;display:block}
+.seg{fill:#2a2f36}.seg.on{fill:#ff4d4f;filter:drop-shadow(0 0 4px #ff4d4f)}
+#singles{display:flex;gap:8px}.sl{text-align:center;color:#8a929c;font:11px var(--f-mono)}.sl i{display:block;width:18px;height:18px;border-radius:50%;background:#3a2020;margin:0 auto 4px}.sl i.on{background:#ff4d4f;box-shadow:0 0 10px #ff4d4f}
+#usbInd{color:#8a929c;font:12px var(--f-mono)}#usbInd i{display:inline-block;width:14px;height:14px;border-radius:50%;background:#203a24;vertical-align:middle;margin-right:6px}#usbInd i.on{background:#40c057;box-shadow:0 0 10px #40c057}
+.ex{border-left:4px solid var(--accent);background:var(--accent-soft);padding:10px 14px;border-radius:8px;margin:12px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero"><div class="eyebrow">ESE 123 · Fall 2026 · Lab 8 schematic, explained</div>
+<h1>The project board, piece by piece</h1>
+<p class="lede">The Lab 8 schematic is the whole clock/USB-charger board on one page. Here it is broken into small circuits: which port bit lights which LED or digit, how the buttons read, how the USB-C CC pull-ups detect a phone, how the op amp measures the charging current, and how the ADC reads it. Every part ends with a quiz (33 questions in total).</p>
+<nav class="labnav" aria-label="All labs"><a href="https://cad281.github.io/ese123-fall2026/">⌂ Home</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/lecture/">Lecture notes</a><a class="lec" href="https://cad281.github.io/ese123-fall2026/board/" aria-current="page">Board schematic</a><span>ESE 123 labs:</span><a href="https://cad281.github.io/ese123-lab1/">Lab 1</a> <a href="https://cad281.github.io/ese123-lab2/">Lab 2</a> <a href="https://cad281.github.io/ese123-lab3/">Lab 3</a> <a href="https://cad281.github.io/ese123-lab4/">Lab 4</a> <a href="https://cad281.github.io/ese123-lab5/">Lab 5</a> <a href="https://cad281.github.io/ese123-lab6/">Lab 6</a> <a href="https://cad281.github.io/ese123-lab7/">Lab 7</a> <a href="https://cad281.github.io/ese123-lab8/">Lab 8</a> <a href="https://cad281.github.io/ese123-lab9/">Lab 9</a> <a href="https://cad281.github.io/ese123-lab10/">Lab 10</a> <a href="https://cad281.github.io/ese123-lab11/">Lab 11</a> <a href="https://cad281.github.io/ese123-lab12/">Lab 12</a></nav><nav class="toc" aria-label="Sections"><a href="#read">1 · How to read the big schematic</a><a href="#led">2 · PORTC + PORTA</a><a href="#btn">3 · Buttons</a><a href="#usb">4 · USB-C</a><a href="#opamp">5 · Op amp U2</a><a href="#adc">6 · AVDD divider R6/R7 and the ADC inputs</a><a href="#all">★ All questions</a></nav></header><section class="lab" id="read"><div class="steps-tag">1 · 怎么看原理图</div><h2>How to read the big schematic</h2>
+<p>The Lab 8 page is the <b>whole project board</b> on one sheet. Don't read it as one picture. Read it as <b>small circuits that share wires</b>. Each one starts at a pin of the microcontroller (the big box, <b>ATmega4809</b>) and ends at a part you can see or touch.</p>
+<ol class="steps">
+<li><b>Find the chip pin name.</b> Inside the big box each pin is named like <code>PA5</code> = port A, bit 5. <code>P$38</code> next to it is the <b>package pin number</b> (the physical leg), not the bit.</li>
+<li><b>Follow the green line</b> out of that pin. A <b>dot</b> means wires are joined. Lines that just cross without a dot are <b>not</b> connected.</li>
+<li><b>Note every part you pass</b>: resistor packs (RP1, RP2), transistors (Q1–Q6), LEDs (D2–D9), switches (SW1–SW3).</li>
+<li><b>Ask “what level turns it on?”</b> On this board almost everything is <b>active-low</b>: a <b>0</b> turns it on.</li>
+</ol>
+<div class="tblwrap"><table><thead><tr><th>Block</th><th>Parts</th><th>Chip pins</th><th>Turns on with</th><th>Lab</th></tr></thead><tbody>
+<tr><td>Digit enable (which digit)</td><td>Q1–Q4 2N3906 PNP, RP1 1 kΩ</td><td>PC4 (digit 1, left) · PC3 · PC2 · PC1 (digit 4, right)</td><td>0</td><td>9</td></tr>
+<tr><td>Single LEDs enable</td><td>Q5 2N3906 PNP</td><td>PC0</td><td>0</td><td>8</td></tr>
+<tr><td>Segments / single LEDs</td><td>RP2 220 Ω, display D1, LEDs D2–D7</td><td>PA7…PA0</td><td>0</td><td>8, 9</td></tr>
+<tr><td>Buttons</td><td>SW1 UP, SW2 OK, SW3 DOWN</td><td>PE0, PE1, PE2 (inputs)</td><td>pressed reads 0</td><td>9</td></tr>
+<tr><td>Alarm LED</td><td>D9 “ALR”, R16 1.1 kΩ</td><td>PE3</td><td><b>1</b> (active-high)</td><td>10, 12</td></tr>
+<tr><td>Buzzer</td><td>LS1</td><td>PF6</td><td>toggle</td><td>7, 10</td></tr>
+<tr><td>USB port power</td><td>Q6 p-MOSFET, R8, D8 “USB ON” + R14</td><td>PC5</td><td>0</td><td>8 (solder), 11, 12</td></tr>
+<tr><td>USB current sense</td><td>R11 0.07 Ω, U2 op amp, R12 150 kΩ, R13 4.75 kΩ</td><td>AIN12 (ADC)</td><td>analog</td><td>11</td></tr>
+<tr><td>Supply voltage sense</td><td>R6 59 kΩ, R7 150 kΩ</td><td>AIN13 (ADC)</td><td>analog</td><td>11</td></tr>
+<tr><td>USB-C CC detect</td><td>J3, R9 22 kΩ, R10 22 kΩ</td><td>AIN14 (CC1), AIN15 (CC2)</td><td>analog</td><td>11, 12</td></tr>
+<tr><td>Clock crystal</td><td>XTAL 32.768 kHz, C4 C5 10 pF</td><td>TOSC1/TOSC2 (PF0/PF1)</td><td>—</td><td>10</td></tr>
+</tbody></table></div>
+<p class="small">Source: the course’s own <code>functions.h</code> (<code>#define dig1en 0b00010000</code> … <code>dig5en 0b00000001</code>, <code>USBfet 0b00100000</code>, <code>up/ok/down</code>, <code>alrLED</code>, <code>buzz</code>, ADC <code>MUXPOS</code>) and the Lab 8/11/12 handouts.</p><h3>Check yourself · 4 questions</h3><div class="xq" data-set="read"></div></section><section class="lab" id="led"><div class="steps-tag">2 · LED 和数码管：看哪个灯亮</div><h2>PORTC + PORTA: which LED or digit lights?</h2>
+<p>An LED on this board lights only when <b>both ends</b> let current through. Current flows <b>5 V → PNP transistor → LED → 220 Ω → PA pin</b>.</p>
+<svg viewBox="0 0 520 300" class="sch" role="img" aria-label="PNP transistor digit driver and one segment LED">
+<text x="250" y="18" class="lbl b">VDD = 5 V</text><line x1="150" y1="26" x2="360" y2="26" class="w rail"/>
+<line x1="260" y1="26" x2="260" y2="70" class="w"/>
+<circle cx="250" cy="95" r="26" class="part"/><line x1="236" y1="80" x2="236" y2="110" class="w thick"/>
+<line x1="236" y1="88" x2="260" y2="72" class="w"/><line x1="236" y1="102" x2="260" y2="118" class="w"/>
+<polygon points="244,82 252,76 250,86" class="fill"/>
+<text x="285" y="86" class="lbl">E (emitter, at 5 V)</text><text x="285" y="128" class="lbl">C (collector)</text>
+<text x="290" y="104" class="lbl hi">Q1–Q5 · 2N3906 (PNP)</text>
+<line x1="236" y1="95" x2="190" y2="95" class="w"/>
+<path d="M190 95 l-6 -8 l-8 16 l-8 -16 l-8 16 l-8 -16 l-6 8" class="w"/><text x="150" y="80" class="lbl">RP1 1 kΩ</text>
+<line x1="146" y1="95" x2="96" y2="95" class="w"/>
+<rect x="16" y="78" width="80" height="34" rx="6" class="pin"/><text x="56" y="100" class="lbl b mid">PC4…PC0</text>
+<text x="56" y="128" class="lbl mid small2">0 = transistor ON</text>
+<line x1="260" y1="118" x2="260" y2="160" class="w"/>
+<text x="272" y="150" class="lbl">common anode of one digit (or of D2–D7)</text>
+<polygon points="246,162 274,162 260,186" class="led"/><line x1="246" y1="188" x2="274" y2="188" class="w thick"/>
+<path d="M280 168 l12 -8 M282 178 l12 -8" class="w ray"/><text x="300" y="182" class="lbl">segment LED (or D2–D7)</text>
+<line x1="260" y1="188" x2="260" y2="210" class="w"/>
+<path d="M260 210 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="276" y="236" class="lbl">RP2 220 Ω (limits current)</text>
+<line x1="260" y1="254" x2="260" y2="262" class="w"/>
+<rect x="210" y="262" width="100" height="32" rx="6" class="pin"/><text x="260" y="283" class="lbl b mid">PA7…PA0</text>
+<text x="330" y="283" class="lbl">0 = pin sinks current → LED ON</text>
+<path d="M246 126 v32" class="cur"/><text x="18" y="200" class="lbl small2">Current path:</text><text x="18" y="216" class="lbl small2">5 V → Q → LED → 220 Ω → PA pin</text>
+</svg>
+<div class="two"><div class="panel why"><h3>Rule 1 · the PORTC bit must be 0</h3><p>The transistors Q1–Q5 are <b>PNP (2N3906)</b>. The emitter sits at 5 V. When the PC pin is <b>0</b>, the base is pulled below the emitter (V<sub>EB</sub> ≈ 0.7 V) and the transistor turns <b>on</b>. When the PC pin is 1, base = emitter = 5 V, so it is <b>off</b>. That is the note in your margin: <b>PNP turns on with a low base, NPN with a high base.</b></p></div>
+<div class="panel why"><h3>Rule 2 · the PORTA bit must be 0</h3><p>The other end of each LED goes through RP2 (220 Ω) to a PA pin. A <b>0</b> puts that pin at 0 V, so current can flow and the LED lights. A <b>1</b> puts it at 5 V: both ends at 5 V, no current, LED dark. This is called <b>active-low</b>.</p></div></div>
+<div class="tblwrap"><table><thead><tr><th>PORTC bit</th><th>name in functions.h</th><th>transistor</th><th>turns on (when 0)</th></tr></thead><tbody>
+<tr><td>PC5</td><td>USBfet</td><td>Q6 (p-MOSFET)</td><td>USB port power</td></tr>
+<tr><td>PC4</td><td>dig1en</td><td>PNP</td><td>digit 1 (leftmost, thousands)</td></tr>
+<tr><td>PC3</td><td>dig2en</td><td>PNP</td><td>digit 2</td></tr>
+<tr><td>PC2</td><td>dig3en</td><td>PNP</td><td>digit 3</td></tr>
+<tr><td>PC1</td><td>dig4en</td><td>PNP</td><td>digit 4 (rightmost, ones)</td></tr>
+<tr><td>PC0</td><td>dig5en</td><td><b>Q5</b></td><td>the single LEDs D2–D7 (+ colon)</td></tr></tbody></table></div>
+<div class="tblwrap"><table><thead><tr><th>PORTA bit</th><th>segment on a digit</th><th>where</th></tr></thead><tbody>
+<tr><td>PA7</td><td><b>e</b></td><td>bottom-left</td></tr><tr><td>PA6</td><td><b>f</b></td><td>top-left</td></tr><tr><td>PA5</td><td><b>c</b></td><td>bottom-right · D2</td></tr><tr><td>PA4</td><td><b>d</b></td><td>bottom · D3*</td></tr><tr><td>PA3</td><td><b>b</b></td><td>top-right · D4*</td></tr><tr><td>PA2</td><td><b>a</b></td><td>top · D5*</td></tr><tr><td>PA1</td><td><b>g</b></td><td>middle · D6*</td></tr><tr><td>PA0</td><td><b>DP</b></td><td>decimal point · D7*</td></tr></tbody></table></div>
+<p class="small">Segment letters come from the digit codes in <code>functions.h</code> (e.g. '1' = <code>0b11010111</code> → only bits 5 and 3 low → segments c and b). <b>D2 → PA5 (pin 38)</b> is given in Pre-lab 8. *The other single LEDs follow down the same port (D3 → PA4 … D7 → PA0) on our board; trace each one through RP2 on your schematic to confirm, since that table is a graded pre-lab question. PA6 and PA7 have no single LED.</p>
+<h3>Try it: set the two ports and see what lights</h3>
+<div class="panel" id="sim">
+<div class="simrow"><b class="regname">PORTC_OUT</b><span id="pcBits"></span><code id="pcHex"></code></div>
+<div class="simrow"><b class="regname">PORTA_OUT</b><span id="paBits"></span><code id="paHex"></code></div>
+<div class="board"><div id="digits"></div><div id="singles"></div><div id="usbInd"></div></div>
+<div class="ctrls" id="presets"></div>
+<p class="msg" id="simMsg"></p></div>
+<h3>How to answer an exam question</h3>
+<ol class="steps"><li>Write the value in binary, bit 7 on the left.</li><li>For PORTC: find the bits that are <b>0</b> → those transistors are on.</li><li>For PORTA: find the bits that are <b>0</b> → those LEDs/segments can light.</li><li>Light = (its PC bit is 0) <b>and</b> (its PA bit is 0).</li></ol>
+<div class="ex"><b>Example (final review).</b> <code>PORTC_OUT = 0b11111110</code>, <code>PORTA_OUT = 0b11011111</code>. PORTC: only PC0 = 0 → Q5 on → single LEDs powered. PORTA: only bit 5 = 0 → PA5 → <b>D2</b> lights.</div><h3>Check yourself · 8 questions</h3><div class="xq" data-set="led"></div></section><section class="lab" id="btn"><div class="steps-tag">3 · 按钮：上拉电阻，按下 = 0</div><h2>Buttons: pull-up resistor, pressed = 0</h2>
+<svg viewBox="0 0 520 250" class="sch" role="img" aria-label="Button with pull-up resistor">
+<text x="70" y="22" class="lbl b">VDD = 5 V</text><line x1="40" y1="30" x2="200" y2="30" class="w rail"/>
+<rect x="60" y="44" width="200" height="150" rx="10" class="chip"/><text x="70" y="186" class="lbl small2">inside the ATmega4809</text>
+<line x1="120" y1="30" x2="120" y2="60" class="w"/>
+<path d="M120 60 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="136" y="88" class="lbl">internal pull-up</text><text x="136" y="104" class="lbl small2">PINnCTRL = 0b00001000</text>
+<line x1="120" y1="104" x2="120" y2="130" class="w"/><circle cx="120" cy="130" r="3.5" class="fill"/>
+<line x1="120" y1="130" x2="260" y2="130" class="w"/><rect x="232" y="116" width="56" height="28" rx="5" class="pin"/><text x="260" y="135" class="lbl b mid">PE0</text>
+<line x1="120" y1="130" x2="120" y2="160" class="w"/><text x="80" y="158" class="lbl small2">reads</text>
+<line x1="288" y1="130" x2="360" y2="130" class="w"/>
+<circle cx="360" cy="130" r="4" class="w"/><line x1="364" y1="128" x2="404" y2="110" class="w"/><circle cx="410" cy="130" r="4" class="w"/>
+<line x1="382" y1="98" x2="382" y2="112" class="w"/><line x1="370" y1="98" x2="394" y2="98" class="w"/>
+<text x="350" y="86" class="lbl hi">SW1 UP</text>
+<line x1="414" y1="130" x2="460" y2="130" class="w"/><line x1="460" y1="130" x2="460" y2="170" class="w"/>
+<line x1="444" y1="170" x2="476" y2="170" class="w"/><line x1="450" y1="176" x2="470" y2="176" class="w"/><line x1="456" y1="182" x2="464" y2="182" class="w"/><text x="482" y="180" class="lbl">GND</text>
+<text x="300" y="214" class="lbl">Not pressed: pull-up → pin = 1</text><text x="300" y="234" class="lbl">Pressed: pin tied to GND → pin = 0</text>
+</svg>
+<p>A <b>resistor</b> (电阻, not “register”) that connects a pin to <b>5 V</b> is a <b>pull-up</b>. One that connects a pin to <b>ground</b> is a <b>pull-down</b>. It gives the pin a <b>default</b> value when nothing else is driving it, while being weak enough (big resistance) that a button or device can easily override it.</p>
+<ol class="steps"><li><code>PORTE_PIN0CTRL = 0b00001000;</code> turns on the chip’s <b>internal pull-up</b> on PE0 (same for PE1, PE2).</li>
+<li>Not pressed: no path to ground, the pull-up holds the pin at 5 V → <code>PORTE_IN</code> bit = <b>1</b>.</li>
+<li>Pressed: the switch connects the pin straight to ground → bit = <b>0</b>.</li>
+<li>So <code>if (PORTE_IN &amp; 0b00000001)</code> is <b>true</b> when UP is <b>not</b> pressed. To test “pressed” use <code>if (!(PORTE_IN &amp; 0b00000001))</code> or <code>== 0</code>.</li></ol>
+<div class="tblwrap"><table><thead><tr><th>Button</th><th>Pin</th><th>mask (functions.h)</th></tr></thead><tbody><tr><td>SW1 UP</td><td>PE0</td><td><code>up 0b00000001</code></td></tr><tr><td>SW2 OK</td><td>PE1</td><td><code>ok 0b00000010</code></td></tr><tr><td>SW3 DOWN</td><td>PE2</td><td><code>down 0b00000100</code></td></tr></tbody></table></div><h3>Check yourself · 4 questions</h3><div class="xq" data-set="btn"></div></section><section class="lab" id="usb"><div class="steps-tag">4 · USB-C：CC1/CC2 上拉、5 V、0.94 V、0.2 V</div><h2>USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V</h2>
+<svg viewBox="0 0 560 304" class="sch" role="img" aria-label="USB-C CC pull-up and pull-down resistors">
+<text x="40" y="22" class="lbl b">VDD = 5 V</text><line x1="30" y1="30" x2="250" y2="30" class="w rail"/>
+<g><line x1="80" y1="30" x2="80" y2="50" class="w"/><path d="M80 50 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="94" y="78" class="lbl">R9 22 kΩ</text><text x="94" y="94" class="lbl small2">pull-up “Rp”</text>
+<line x1="80" y1="94" x2="80" y2="140" class="w"/><circle cx="80" cy="140" r="3.5" class="fill"/>
+<line x1="80" y1="140" x2="30" y2="140" class="w"/><rect x="0" y="156" width="64" height="26" rx="5" class="pin"/><text x="32" y="174" class="lbl b mid">AIN14</text><line x1="30" y1="140" x2="30" y2="156" class="w"/></g>
+<g><line x1="200" y1="30" x2="200" y2="50" class="w"/><path d="M200 50 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="214" y="78" class="lbl">R10 22 kΩ</text><text x="214" y="94" class="lbl small2">pull-up “Rp”</text>
+<line x1="200" y1="94" x2="200" y2="200" class="w"/><circle cx="200" cy="200" r="3.5" class="fill"/>
+<line x1="200" y1="200" x2="150" y2="200" class="w"/><rect x="104" y="214" width="64" height="26" rx="5" class="pin"/><text x="136" y="232" class="lbl b mid">AIN15</text><line x1="136" y1="200" x2="136" y2="214" class="w"/></g>
+<line x1="80" y1="140" x2="330" y2="140" class="w"/><text x="250" y="132" class="lbl hi">CC1</text>
+<line x1="200" y1="200" x2="330" y2="200" class="w dash"/><text x="250" y="192" class="lbl hi">CC2</text>
+<rect x="300" y="110" width="40" height="120" rx="6" class="part"/><text x="320" y="252" class="lbl mid small2">J3 / cable</text>
+<rect x="380" y="100" width="170" height="150" rx="10" class="chip"/><text x="392" y="120" class="lbl b">phone (the device / sink)</text>
+<line x1="340" y1="140" x2="440" y2="140" class="w"/><line x1="440" y1="140" x2="440" y2="156" class="w"/>
+<path d="M440 156 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="456" y="184" class="lbl">Rd 5.1 kΩ</text><text x="456" y="200" class="lbl small2">pull-down</text>
+<line x1="440" y1="200" x2="440" y2="222" class="w"/><line x1="426" y1="222" x2="454" y2="222" class="w"/><line x1="432" y1="228" x2="448" y2="228" class="w"/>
+<line x1="340" y1="200" x2="372" y2="200" class="w dash"/><text x="346" y="216" class="lbl small2">not connected</text>
+<text x="10" y="276" class="lbl">CC1 = 5 V × 5.1k / (22k + 5.1k) = 0.94 V → “device attached”.</text><text x="10" y="294" class="lbl">CC2 has no pull-down → stays at 5 V.</text>
+</svg>
+<p>A USB-C plug has two <b>CC</b> (configuration channel) pins. Our board is the <b>source</b> (it gives power). It <b>pulls both CC lines up</b> to 5 V through <b>R9 and R10 = 22 kΩ</b> (called <b>Rp</b>). A phone, the <b>sink</b>, <b>pulls one CC line down</b> to ground through its own <b>Rd = 5.1 kΩ</b>. Pull-up and pull-down together form a <b>voltage divider</b>, and the ADC reads the middle point.</p>
+<div class="tblwrap"><table><thead><tr><th>What is on that CC line</th><th>Voltage the ADC sees</th><th>Why</th></tr></thead><tbody>
+<tr><td>Nothing (no cable, or the unused CC wire)</td><td><b>≈ 5 V</b></td><td>No current through 22 kΩ → no voltage drop → pin = VDD</td></tr>
+<tr><td>A device: Rd 5.1 kΩ to ground</td><td><b>≈ 0.94 V</b></td><td>5 × 5.1/(22 + 5.1) = 0.94 V</td></tr>
+<tr><td>An active (e-marked) cable: Ra 1 kΩ</td><td><b>≈ 0.2 V</b></td><td>5 × 1/(22 + 1) = 0.22 V</td></tr></tbody></table></div>
+<ol class="steps"><li>Read CC1 on <b>AIN14</b> and CC2 on <b>AIN15</b> (<code>ADC0_MUXPOS</code> = 14 or 15).</li>
+<li><b>Device attached</b> if either one is between <b>0.7 V and 1.31 V</b> (the <code>connect()</code> window in Lab 12). Which one it is tells you which way the plug is flipped.</li>
+<li>Only then turn the port on: <code>PC5 = 0</code> → Q6 on → 5 V to VBUS, and D8 “USB ON” lights.</li>
+<li>Both ≈ 5 V → nothing connected → keep the port off (safety).</li></ol>
+<div class="two"><div class="panel why"><h3>Why 22 kΩ?</h3><p>The value of Rp tells the phone how much current the source offers. 22 kΩ to 5 V means <b>1.5 A</b> (56 kΩ = default USB, 10 kΩ = 3 A).</p></div>
+<div class="panel why"><h3>The final question: CC1 ≈ 1.03 V, CC2 ≈ 4.96 V</h3><p>CC1 is inside the 0.7–1.31 V window → a device is pulling it down. CC2 is at the pull-up voltage → nothing on it (no Ra). So: a <b>chargeable device with a passive cable</b>. 1.03 V instead of 0.94 V is just real-world tolerance.</p></div></div>
+<svg viewBox="0 0 520 210" class="sch" role="img" aria-label="Q6 p-MOSFET USB power switch">
+<text x="10" y="22" class="lbl b">VDD 5 V</text><line x1="10" y1="60" x2="160" y2="60" class="w"/>
+<rect x="160" y="40" width="80" height="40" rx="6" class="part"/><text x="200" y="65" class="lbl b mid">Q6</text><text x="200" y="100" class="lbl mid small2">p-MOSFET</text>
+<line x1="240" y1="60" x2="400" y2="60" class="w"/><text x="300" y="52" class="lbl hi">VBUS → phone</text>
+<line x1="200" y1="80" x2="200" y2="140" class="w"/><rect x="160" y="140" width="80" height="28" rx="5" class="pin"/><text x="200" y="159" class="lbl b mid">PC5</text>
+<text x="250" y="150" class="lbl">0 → gate low → Q6 ON → port powered</text><text x="250" y="170" class="lbl">1 → Q6 OFF → port dead</text>
+<line x1="340" y1="60" x2="340" y2="90" class="w"/><path d="M340 90 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="356" y="112" class="lbl">R14 1.1 kΩ</text>
+<polygon points="326,136 354,136 340,156" class="led"/><line x1="326" y1="158" x2="354" y2="158" class="w thick"/><text x="360" y="152" class="lbl">D8 “USB ON”</text>
+<line x1="340" y1="158" x2="340" y2="176" class="w"/><line x1="326" y1="176" x2="354" y2="176" class="w"/>
+</svg><h3>Check yourself · 7 questions</h3><div class="xq" data-set="usb"></div></section><section class="lab" id="opamp"><div class="steps-tag">5 · 运放 U2：同相放大，测电流</div><h2>Op amp U2: non-inverting current sense</h2>
+<svg viewBox="0 0 560 280" class="sch" role="img" aria-label="Non-inverting op amp current sense">
+<text x="12" y="22" class="lbl b">USB current I returns through R11</text>
+<line x1="60" y1="40" x2="60" y2="80" class="w"/><path d="M60 80 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/>
+<text x="76" y="106" class="lbl">R11 0.07 Ω (shunt)</text><line x1="60" y1="124" x2="60" y2="150" class="w"/>
+<line x1="46" y1="150" x2="74" y2="150" class="w"/><line x1="52" y1="156" x2="68" y2="156" class="w"/>
+<path d="M44 50 v40" class="cur"/><text x="6" y="70" class="lbl small2">I</text>
+<line x1="60" y1="60" x2="230" y2="60" class="w"/><circle cx="60" cy="60" r="3.5" class="fill"/>
+<text x="120" y="52" class="lbl hi">V+ = I × 0.07 Ω</text>
+<polygon points="230,40 230,140 330,90" class="part"/><text x="238" y="66" class="lbl b">+</text><text x="238" y="124" class="lbl b">−</text>
+<text x="262" y="96" class="lbl small2">U2</text><line x1="230" y1="60" x2="230" y2="60" class="w"/>
+<line x1="330" y1="90" x2="470" y2="90" class="w"/><circle cx="420" cy="90" r="3.5" class="fill"/>
+<rect x="470" y="76" width="74" height="28" rx="5" class="pin"/><text x="507" y="95" class="lbl b mid">AIN12</text>
+<line x1="420" y1="90" x2="420" y2="190" class="w"/>
+<path d="M420 190 l-6 8 l-8 -16 l-8 16 l-8 -16 l-8 16 l-8 -16 l-6 8" class="w" transform="translate(0,0)"/>
+<text x="330" y="214" class="lbl">R12 150 kΩ (feedback, Rf)</text>
+<line x1="364" y1="190" x2="200" y2="190" class="w"/><circle cx="200" cy="190" r="3.5" class="fill"/>
+<line x1="200" y1="190" x2="200" y2="120" class="w"/><line x1="200" y1="120" x2="230" y2="120" class="w"/>
+<line x1="200" y1="190" x2="200" y2="206" class="w"/><path d="M200 206 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/>
+<text x="40" y="226" class="lbl">R13 4.75 kΩ</text><text x="40" y="242" class="lbl small2">(to ground, Rg)</text>
+<line x1="200" y1="250" x2="200" y2="262" class="w"/><line x1="186" y1="262" x2="214" y2="262" class="w"/><line x1="192" y1="268" x2="208" y2="268" class="w"/>
+<text x="300" y="244" class="lbl hi">Vout = V+ × (1 + R12/R13)</text>
+<text x="300" y="264" class="lbl">= I × 0.07 × 32.58 = I × 2.28 Ω</text>
+</svg>
+<p>Yes, this is a <b>non-inverting amplifier</b>. Your formula is right. Just use the right resistor names: the feedback resistor is <b>R12 = 150 kΩ</b> and the one to ground is <b>R13 = 4.75 kΩ</b>. (R10 is a USB pull-up, not part of the op amp.)</p>
+<ol class="steps"><li>The phone’s current I flows through the tiny shunt <b>R11 = 0.07 Ω</b>. Ohm’s law: V<sub>+</sub> = I × 0.07 Ω. At 0.5 A that is only 35 mV, too small to measure well.</li>
+<li>The op amp amplifies it: <b>gain = 1 + R12/R13 = 1 + 150k/4.75k = 32.58</b>.</li>
+<li>V<sub>out</sub> = I × 0.07 × 32.58 = <b>I × 2.28 Ω</b>. This “volts per amp” number is the <b>transimpedance</b>.</li>
+<li>V<sub>out</sub> goes to <b>AIN12</b>. The code turns it back into amps: <code>transconductance = (4750/(150000+4750))/0.07</code>, i.e. I = V<sub>out</sub> / 2.28.</li></ol>
+<div class="tblwrap"><table><thead><tr><th></th><th>Non-inverting (this board)</th><th>Inverting</th></tr></thead><tbody>
+<tr><td>Input goes to</td><td>+ input</td><td>through R<sub>in</sub> to − input</td></tr><tr><td>Gain</td><td><b>1 + R<sub>f</sub>/R<sub>g</sub></b></td><td><b>−R<sub>f</sub>/R<sub>in</sub></b></td></tr><tr><td>Sign</td><td>same sign as input</td><td>flipped</td></tr><tr><td>Smallest gain</td><td>1</td><td>can be &lt; 1</td></tr></tbody></table></div>
+<div class="ex"><b>Worked example.</b> Phone draws 0.5 A → V<sub>+</sub> = 0.035 V → V<sub>out</sub> = 0.035 × 32.58 = 1.14 V → ADC code = 1.14/4.3 × 1023 = 271.</div><h3>Check yourself · 6 questions</h3><div class="xq" data-set="opamp"></div></section><section class="lab" id="adc"><div class="steps-tag">6 · R6/R7 分压与 ADC 输入</div><h2>AVDD divider R6/R7 and the ADC inputs</h2>
+<svg viewBox="0 0 420 210" class="sch" role="img" aria-label="AVDD divider R6 R7">
+<text x="60" y="22" class="lbl b">AVDD (≈ 5 V)</text><line x1="90" y1="30" x2="90" y2="46" class="w"/>
+<path d="M90 46 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="106" y="74" class="lbl">R6 59 kΩ (top)</text>
+<line x1="90" y1="90" x2="90" y2="112" class="w"/><circle cx="90" cy="112" r="3.5" class="fill"/>
+<line x1="90" y1="112" x2="240" y2="112" class="w"/><rect x="240" y="98" width="74" height="28" rx="5" class="pin"/><text x="277" y="117" class="lbl b mid">AIN13</text>
+<line x1="90" y1="112" x2="90" y2="130" class="w"/><path d="M90 130 l8 6 l-16 8 l16 8 l-16 8 l16 8 l-8 6" class="w"/><text x="106" y="160" class="lbl">R7 150 kΩ (bottom)</text>
+<line x1="90" y1="174" x2="90" y2="188" class="w"/><line x1="76" y1="188" x2="104" y2="188" class="w"/><line x1="82" y1="194" x2="98" y2="194" class="w"/>
+<text x="180" y="160" class="lbl">V(AIN13) = AVDD × 150/(59+150)</text><text x="180" y="180" class="lbl">= 0.718 × AVDD (5 V → 3.59 V)</text>
+</svg>
+<p>The ADC reference is <b>4.3 V</b>, so anything above 4.3 V just reads 1023. AVDD is about 5 V, so the board first divides it down: <b>V = AVDD × R7/(R6 + R7) = AVDD × 150/209</b>. The code multiplies back: <code>AVDD_volt_divider = (150000+59000)/150000</code>.</p>
+<div class="tblwrap"><table><thead><tr><th>ADC input</th><th>MUXPOS</th><th>Measures</th></tr></thead><tbody>
+<tr><td>AIN12</td><td>0b00001100</td><td>USB current (op amp output)</td></tr><tr><td>AIN13</td><td>0b00001101</td><td>AVDD through R6/R7</td></tr>
+<tr><td>AIN14</td><td>0b00001110</td><td>CC1</td></tr><tr><td>AIN15</td><td>0b00001111</td><td>CC2</td></tr></tbody></table></div>
+<p>Formulas: <b>code = V / 4.3 × 1023</b> and <b>V = code / 1023 × 4.3</b>. Power shown in Lab 12 = AVDD × current.</p><h3>Check yourself · 4 questions</h3><div class="xq" data-set="adc"></div></section>
+<section class="lab" id="all"><h2>All 33 questions in one go</h2><p>Mixed review for the exam. Your progress is saved in this browser.</p><div class="xq" data-set="__all"></div></section>
+</div>
+<script>
+/* xq quiz: xqRender(hostEl, items, storageKey). item = {src, q, img?, opts?, multi?, c?, a, e} (HTML allowed) */
+(function(){
+  const store=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')}catch(e){return {}}};
+  const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+  const num=s=>{const m=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').match(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?(?![0-9A-Za-z.×(])/i);return m?parseFloat(m[0].replace('−','-')):null};
+  const unit=s=>{const t=String(s).replace(/<[^>]+>/g,'').replace(/,/g,'').replace(/^\s*[−-]?\d*\.?\d+(e[−-]?\d+)?\s*/i,'');const u=t.split(/[\s(·,;]/)[0];return u&&u.length<6?u:''};
+  function render(host,items,key){
+    if(!host||!items||!items.length)return;
+    const st=store(key);
+    host.innerHTML=`<div class="xq-bar"><span class="xq-score"></span><span class="xq-meter"><i></i></span><button type="button" class="xq-reset">Start over</button></div><ol class="xq-list"></ol>`;
+    const ol=host.querySelector('ol'),sc=host.querySelector('.xq-score'),bar=host.querySelector('.xq-meter i');
+    const upd=()=>{const ok=Object.values(st).filter(v=>v===1).length;sc.textContent=`${ok} of ${items.length} correct`;bar.style.width=(100*ok/items.length)+'%';save(key,st)};
+    items.forEach((it,i)=>{
+      const id=it.id||String(i);const li=document.createElement('li');
+      const isNum=!it.opts&&num(it.a)!==null&&!it.noinput;
+      li.innerHTML=`<div class="xq-src">${it.src||''}</div><div class="xq-q">${it.q}${it.img?`<img loading="lazy" src="${it.img}" alt="Figure for this question">`:''}</div>`+
+        (it.opts?`<div class="xq-opts">${it.opts.map((o,k)=>`<label><input type="${it.multi?'checkbox':'radio'}" name="xq-${key}-${i}" value="${k}"><span>${o}</span></label>`).join('')}</div>`:'')+
+        `<div class="xq-row">${isNum?`<input type="text" inputmode="decimal" aria-label="Your answer" placeholder="${unit(it.a)?'answer in '+unit(it.a):'your answer'}">`:''}${(it.opts||isNum)?`<button type="button" class="xq-check">Check</button>`:''}<button type="button" class="xq-show">Show answer</button><span class="xq-fb" aria-live="polite"></span></div>`+
+        `<div class="xq-ans"><b class="xq-a">${it.a}</b><div class="xq-e">${it.e||''}</div>${(!it.opts&&!isNum)?`<div class="xq-self"><span class="small">Did you get it?</span><button type="button" data-v="1">Yes, I got it</button><button type="button" data-v="0">Not yet</button></div>`:''}</div>`;
+      ol.appendChild(li);
+      const ans=li.querySelector('.xq-ans'),fb=li.querySelector('.xq-fb');
+      const mark=v=>{st[id]=v;li.classList.toggle('ok',v===1);li.classList.toggle('no',v===0);upd()};
+      if(st[id]===1)li.classList.add('ok');else if(st[id]===0)li.classList.add('no');
+      li.querySelector('.xq-show').onclick=()=>ans.classList.toggle('show');
+      li.querySelectorAll('.xq-self button').forEach(b=>b.onclick=()=>mark(+b.dataset.v));
+      const chk=li.querySelector('.xq-check');
+      if(chk)chk.onclick=()=>{
+        if(it.opts){
+          const sel=[...li.querySelectorAll('input:checked')].map(x=>+x.value).sort().join(',');
+          if(!sel){fb.textContent='Pick an answer first.';fb.className='xq-fb';return}
+          const good=sel===[...it.c].sort().join(',');
+          li.querySelectorAll('.xq-opts label').forEach((l,k)=>{l.classList.toggle('right',it.c.includes(k));l.classList.toggle('wrong',!it.c.includes(k)&&l.querySelector('input').checked)});
+          fb.textContent=good?'✓ Correct':'✗ Not quite: see the green answer'+(it.multi?'s':'');fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }else{
+          const v=num(li.querySelector('input').value),t=num(it.a);
+          if(v===null){fb.textContent='Type a number first.';fb.className='xq-fb';return}
+          const good=Math.abs(v-t)<=Math.max(Math.abs(t)*0.015,1e-9);
+          fb.textContent=good?'✓ Correct':'✗ Not quite';fb.className='xq-fb '+(good?'ok':'no');ans.classList.add('show');mark(good?1:0);
+        }
+      };
+    });
+    host.querySelector('.xq-reset').onclick=()=>{for(const k in st)delete st[k];ol.querySelectorAll('li').forEach(l=>{l.classList.remove('ok','no');l.querySelector('.xq-ans').classList.remove('show');l.querySelector('.xq-fb').textContent='';l.querySelectorAll('input').forEach(x=>{x.checked=false;if(x.type==='text')x.value=''});l.querySelectorAll('label').forEach(x=>x.classList.remove('right','wrong'))});upd()};
+    upd();
+  }
+  window.xqRender=render;
+  /* click-to-zoom for lecture figures */
+  document.addEventListener('click',e=>{const img=e.target.closest('.figs img');if(!img)return;let d=document.querySelector('dialog.zoom');
+    if(!d){d=document.createElement('dialog');d.className='zoom';d.innerHTML='<img alt=""><p></p>';d.onclick=()=>d.close();document.body.appendChild(d)}
+    d.querySelector('img').src=img.src;d.querySelector('img').alt=img.alt;d.querySelector('p').textContent=img.alt;d.showModal()});
+})();
+
+const BQ={"read": [{"id": "read0", "src": "How to read the big schematic", "q": "On the schematic, PA5 is labelled P$38. What is 38?", "opts": ["The bit number", "The package pin number (physical leg of the chip)", "The resistor value", "The port address"], "c": [1], "a": "The package pin number (physical leg of the chip)", "e": "PA5 means port A bit 5. P$38 is the leg number on the chip package."}, {"id": "read1", "src": "How to read the big schematic", "q": "Two green lines cross with <b>no dot</b>. Are they connected?", "opts": ["Yes", "No"], "c": [1], "a": "No", "e": "Only a junction dot joins wires. A plain crossing is two separate wires."}, {"id": "read2", "src": "How to read the big schematic", "q": "Which of these turns ON with a <b>1</b> instead of a 0?", "opts": ["A digit (PC1–PC4)", "LEDs D2–D7", "The ALR LED D9 on PE3", "The USB port (PC5)"], "c": [2], "a": "The ALR LED D9 on PE3", "e": "PE3 drives D9 through R16 to ground, so a 1 lights it (functions.h uses PORTE_OUTSET = alrLED to turn it on)."}, {"id": "read3", "src": "How to read the big schematic", "q": "Which pin turns the USB port power on and off?", "opts": ["PC0", "PC5", "PE3", "PA5"], "c": [1], "a": "PC5", "e": "USBfet = 0b00100000 = PC5, the gate of Q6."}], "led": [{"id": "led0", "src": "PORTC + PORTA: which LED or digit lights?", "q": "<code>PORTA_OUT = 0b11011111</code> and Q5 is on. Which LED lights?", "opts": ["D7", "D2", "All except D2", "None"], "c": [1], "a": "D2", "e": "Only bit 5 is 0. PA5 goes to D2."}, {"id": "led1", "src": "PORTC + PORTA: which LED or digit lights?", "q": "<code>PORTC_OUT = 0b11101111</code>. Which transistor is on?", "opts": ["Q5 (single LEDs)", "Digit 1 (leftmost)", "Digit 4 (rightmost)", "USB port"], "c": [1], "a": "Digit 1 (leftmost)", "e": "Only bit 4 is 0. PC4 = dig1en, the leftmost digit."}, {"id": "led2", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Digit 1 is enabled and <code>PORTA_OUT = 0b11010111</code>. What shows?", "opts": ["1", "7", "0", "8"], "c": [0], "a": "1", "e": "Bits 5 and 3 are 0 → segments c and b, the two right-hand segments → “1”."}, {"id": "led3", "src": "PORTC + PORTA: which LED or digit lights?", "q": "You want <b>all</b> segments and the decimal point of digit 4 on. What do you write?", "opts": ["PORTC_OUT = 0b11111101; PORTA_OUT = 0b00000000;", "PORTC_OUT = 0b00000010; PORTA_OUT = 0b11111111;", "PORTC_OUT = 0b11111101; PORTA_OUT = 0b11111111;", "PORTC_OUT = 0b00000010; PORTA_OUT = 0b00000000;"], "c": [0], "a": "PORTC_OUT = 0b11111101; PORTA_OUT = 0b00000000;", "e": "Digit 4 = PC1 must be 0 (others 1). All segments: every PA bit 0."}, {"id": "led4", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Q5 is a 2N3906. What turns it on?", "opts": ["PC0 = 1 (base high)", "PC0 = 0 (base low)", "PA0 = 0", "It is always on"], "c": [1], "a": "PC0 = 0 (base low)", "e": "PNP: base pulled below the 5 V emitter → on."}, {"id": "led5", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Why are there 220 Ω resistors (RP2) in series with the LEDs?", "opts": ["To make the LEDs brighter", "To limit the LED current so the LED and the pin are not damaged", "To pull the pins up", "To divide the voltage for the ADC"], "c": [1], "a": "To limit the LED current so the LED and the pin are not damaged", "e": "Without them the only thing limiting current would be the LED and the pin, which would burn out."}, {"id": "led6", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Estimate one segment's current: 5 V supply, transistor drop 0.2 V, LED drop 2.0 V, 220 Ω. Answer in mA.", "a": "12.7 mA", "e": "(5 − 0.2 − 2.0) / 220 = 0.0127 A = 12.7 mA."}, {"id": "led7", "src": "PORTC + PORTA: which LED or digit lights?", "q": "PORTC_OUT = 0b11110011 (two digits enabled) and PORTA_OUT shows “8”. What do you see?", "opts": ["Only digit 2 shows 8", "Digits 2 and 3 both show 8", "Nothing", "Digits 1 and 4 show 8"], "c": [1], "a": "Digits 2 and 3 both show 8", "e": "PC3 and PC2 are 0 → digits 2 and 3 on. They share the same PA lines, so both show the same pattern. That's why the code turns on one digit at a time (multiplexing)."}], "btn": [{"id": "btn0", "src": "Buttons: pull-up resistor, pressed = 0", "q": "<code>PORTE_IN &amp; 0b00000111</code> = <code>0b00000101</code>. Which button is pressed?", "opts": ["UP", "OK", "DOWN", "None"], "c": [1], "a": "OK", "e": "Bit 1 is the only 0 → PE1 → OK."}, {"id": "btn1", "src": "Buttons: pull-up resistor, pressed = 0", "q": "<code>if (PORTE_IN &amp; 0b00000100)</code> is true. That means…", "opts": ["DOWN is pressed", "DOWN is not pressed", "UP is pressed", "OK is pressed"], "c": [1], "a": "DOWN is not pressed", "e": "Bit 2 = 1 → the pull-up wins → DOWN not pressed."}, {"id": "btn2", "src": "Buttons: pull-up resistor, pressed = 0", "q": "What is a pull-up resistor?", "opts": ["A resistor from a pin to 5 V that sets the default to 1", "A resistor from a pin to ground that sets the default to 0", "A register inside the CPU", "A resistor that increases current"], "c": [0], "a": "A resistor from a pin to 5 V that sets the default to 1", "e": "Pull-up → to VDD → default 1. Pull-down → to GND → default 0."}, {"id": "btn3", "src": "Buttons: pull-up resistor, pressed = 0", "q": "If you forget <code>PORTE_PIN0CTRL = 0b00001000</code>, the UP pin when not pressed is…", "opts": ["Always 1", "Always 0", "Floating: it can read 0 or 1 randomly", "5 V exactly"], "c": [2], "a": "Floating: it can read 0 or 1 randomly", "e": "With nothing pulling it, an input pin floats and picks up noise."}], "usb": [{"id": "usb0", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Rp = 22 kΩ to 5 V, device Rd = 5.1 kΩ. What voltage does the ADC read on that CC line? Answer in V.", "a": "0.941 V", "e": "5 × 5.1/(22 + 5.1) = 0.941 V."}, {"id": "usb1", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Same 22 kΩ pull-up, but an active cable puts Ra = 1 kΩ on the other CC line. Its voltage? Answer in V.", "a": "0.217 V", "e": "5 × 1/(22 + 1) = 0.217 V."}, {"id": "usb2", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "CC1 = 4.98 V and CC2 = 4.97 V. What is connected?", "opts": ["A phone", "Nothing (or a cable with nothing on the end)", "An active cable only", "A short circuit"], "c": [1], "a": "Nothing (or a cable with nothing on the end)", "e": "Both lines sit at the pull-up voltage, so nothing is pulling them down."}, {"id": "usb3", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "CC1 = 4.96 V, CC2 = 0.95 V. What should the program do?", "opts": ["Leave the port off", "Turn the port on: device detected on CC2", "Turn on only if CC1 is low", "Show an error"], "c": [1], "a": "Turn the port on: device detected on CC2", "e": "0.95 V is in the 0.7–1.31 V window. Either line counts; it just depends on how the plug was turned."}, {"id": "usb4", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Which side has the pull-<b>down</b> resistor Rd?", "opts": ["Our charger board (source)", "The phone (sink)", "Both", "The cable always"], "c": [1], "a": "The phone (sink)", "e": "Source pulls up (Rp), sink pulls down (Rd)."}, {"id": "usb5", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "A CC line reads 0.94 V. What 10-bit ADC code is that with Vref = 4.3 V? (whole number)", "a": "224", "e": "0.94/4.3 × 1023 = 223.6 → 224."}, {"id": "usb6", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "To turn the USB port on you write…", "opts": ["PORTC_OUT bit 5 = 1", "PORTC_OUT bit 5 = 0", "PORTA_OUT bit 5 = 0", "PORTE_OUT bit 3 = 1"], "c": [1], "a": "PORTC_OUT bit 5 = 0", "e": "Q6 is a p-MOSFET: gate low → on. Lab 11 uses PORTC_OUT = 0b11011111."}], "opamp": [{"id": "opamp0", "src": "Op amp U2: non-inverting current sense", "q": "Gain of U2 with R12 = 150 kΩ (feedback) and R13 = 4.75 kΩ (to ground)?", "a": "32.58", "e": "1 + 150/4.75 = 32.58."}, {"id": "opamp1", "src": "Op amp U2: non-inverting current sense", "q": "Current 0.5 A through R11 = 0.07 Ω. Op amp output? Answer in V.", "a": "1.140 V", "e": "0.5 × 0.07 × 32.58 = 1.140 V."}, {"id": "opamp2", "src": "Op amp U2: non-inverting current sense", "q": "The op amp output reads 1.5 V. What is the USB current? Answer in A.", "a": "0.658 A", "e": "I = 1.5 / (0.07 × 32.58) = 1.5 / 2.281 = 0.658 A."}, {"id": "opamp3", "src": "Op amp U2: non-inverting current sense", "q": "Which is the correct gain formula for U2?", "opts": ["−R12/R13", "1 + R12/R13", "1 + R13/R12", "R13/(R12 + R13)"], "c": [1], "a": "1 + R12/R13", "e": "Non-inverting: 1 + Rf/Rg, Rf = R12 (output to −), Rg = R13 (− to ground)."}, {"id": "opamp4", "src": "Op amp U2: non-inverting current sense", "q": "Why not send the shunt voltage straight to the ADC?", "opts": ["It is too large", "It is only tens of mV, a few ADC counts, so it would be very inaccurate", "The ADC can't read DC", "It is negative"], "c": [1], "a": "It is only tens of mV, a few ADC counts, so it would be very inaccurate", "e": "0.035 V is about 8 counts out of 1023. Amplifying ×32.6 uses much more of the ADC range."}, {"id": "opamp5", "src": "Op amp U2: non-inverting current sense", "q": "Inverting amplifier with Rf = 47 kΩ and Rin = 10 kΩ. Gain?", "a": "-4.7", "e": "−47/10 = −4.7."}], "adc": [{"id": "adc0", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "AVDD = 5.00 V. Voltage at AIN13? Answer in V.", "a": "3.589 V", "e": "5 × 150/(59 + 150) = 3.589 V."}, {"id": "adc1", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "ADC code for 3.589 V (Vref 4.3 V, 10-bit)? Whole number.", "a": "854", "e": "3.589/4.3 × 1023 = 853.8 → 854."}, {"id": "adc2", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "Why is the R6/R7 divider needed?", "opts": ["To make AVDD bigger", "5 V is above the 4.3 V reference, so it would read 1023 (saturate)", "To filter noise only", "To protect the buttons"], "c": [1], "a": "5 V is above the 4.3 V reference, so it would read 1023 (saturate)", "e": "Dividing to 0.718 × AVDD keeps it under 4.3 V."}, {"id": "adc3", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "<code>ADC0_MUXPOS = 0b00001110;</code> selects…", "opts": ["AIN12 current", "AIN13 AVDD", "AIN14 CC1", "AIN15 CC2"], "c": [2], "a": "AIN14 CC1", "e": "0b1110 = 14 → AIN14 = CC1. MUXPOS picks the input; it doesn't start the conversion."}], "__all": [{"id": "read0", "src": "How to read the big schematic", "q": "On the schematic, PA5 is labelled P$38. What is 38?", "opts": ["The bit number", "The package pin number (physical leg of the chip)", "The resistor value", "The port address"], "c": [1], "a": "The package pin number (physical leg of the chip)", "e": "PA5 means port A bit 5. P$38 is the leg number on the chip package."}, {"id": "read1", "src": "How to read the big schematic", "q": "Two green lines cross with <b>no dot</b>. Are they connected?", "opts": ["Yes", "No"], "c": [1], "a": "No", "e": "Only a junction dot joins wires. A plain crossing is two separate wires."}, {"id": "read2", "src": "How to read the big schematic", "q": "Which of these turns ON with a <b>1</b> instead of a 0?", "opts": ["A digit (PC1–PC4)", "LEDs D2–D7", "The ALR LED D9 on PE3", "The USB port (PC5)"], "c": [2], "a": "The ALR LED D9 on PE3", "e": "PE3 drives D9 through R16 to ground, so a 1 lights it (functions.h uses PORTE_OUTSET = alrLED to turn it on)."}, {"id": "read3", "src": "How to read the big schematic", "q": "Which pin turns the USB port power on and off?", "opts": ["PC0", "PC5", "PE3", "PA5"], "c": [1], "a": "PC5", "e": "USBfet = 0b00100000 = PC5, the gate of Q6."}, {"id": "led0", "src": "PORTC + PORTA: which LED or digit lights?", "q": "<code>PORTA_OUT = 0b11011111</code> and Q5 is on. Which LED lights?", "opts": ["D7", "D2", "All except D2", "None"], "c": [1], "a": "D2", "e": "Only bit 5 is 0. PA5 goes to D2."}, {"id": "led1", "src": "PORTC + PORTA: which LED or digit lights?", "q": "<code>PORTC_OUT = 0b11101111</code>. Which transistor is on?", "opts": ["Q5 (single LEDs)", "Digit 1 (leftmost)", "Digit 4 (rightmost)", "USB port"], "c": [1], "a": "Digit 1 (leftmost)", "e": "Only bit 4 is 0. PC4 = dig1en, the leftmost digit."}, {"id": "led2", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Digit 1 is enabled and <code>PORTA_OUT = 0b11010111</code>. What shows?", "opts": ["1", "7", "0", "8"], "c": [0], "a": "1", "e": "Bits 5 and 3 are 0 → segments c and b, the two right-hand segments → “1”."}, {"id": "led3", "src": "PORTC + PORTA: which LED or digit lights?", "q": "You want <b>all</b> segments and the decimal point of digit 4 on. What do you write?", "opts": ["PORTC_OUT = 0b11111101; PORTA_OUT = 0b00000000;", "PORTC_OUT = 0b00000010; PORTA_OUT = 0b11111111;", "PORTC_OUT = 0b11111101; PORTA_OUT = 0b11111111;", "PORTC_OUT = 0b00000010; PORTA_OUT = 0b00000000;"], "c": [0], "a": "PORTC_OUT = 0b11111101; PORTA_OUT = 0b00000000;", "e": "Digit 4 = PC1 must be 0 (others 1). All segments: every PA bit 0."}, {"id": "led4", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Q5 is a 2N3906. What turns it on?", "opts": ["PC0 = 1 (base high)", "PC0 = 0 (base low)", "PA0 = 0", "It is always on"], "c": [1], "a": "PC0 = 0 (base low)", "e": "PNP: base pulled below the 5 V emitter → on."}, {"id": "led5", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Why are there 220 Ω resistors (RP2) in series with the LEDs?", "opts": ["To make the LEDs brighter", "To limit the LED current so the LED and the pin are not damaged", "To pull the pins up", "To divide the voltage for the ADC"], "c": [1], "a": "To limit the LED current so the LED and the pin are not damaged", "e": "Without them the only thing limiting current would be the LED and the pin, which would burn out."}, {"id": "led6", "src": "PORTC + PORTA: which LED or digit lights?", "q": "Estimate one segment's current: 5 V supply, transistor drop 0.2 V, LED drop 2.0 V, 220 Ω. Answer in mA.", "a": "12.7 mA", "e": "(5 − 0.2 − 2.0) / 220 = 0.0127 A = 12.7 mA."}, {"id": "led7", "src": "PORTC + PORTA: which LED or digit lights?", "q": "PORTC_OUT = 0b11110011 (two digits enabled) and PORTA_OUT shows “8”. What do you see?", "opts": ["Only digit 2 shows 8", "Digits 2 and 3 both show 8", "Nothing", "Digits 1 and 4 show 8"], "c": [1], "a": "Digits 2 and 3 both show 8", "e": "PC3 and PC2 are 0 → digits 2 and 3 on. They share the same PA lines, so both show the same pattern. That's why the code turns on one digit at a time (multiplexing)."}, {"id": "btn0", "src": "Buttons: pull-up resistor, pressed = 0", "q": "<code>PORTE_IN &amp; 0b00000111</code> = <code>0b00000101</code>. Which button is pressed?", "opts": ["UP", "OK", "DOWN", "None"], "c": [1], "a": "OK", "e": "Bit 1 is the only 0 → PE1 → OK."}, {"id": "btn1", "src": "Buttons: pull-up resistor, pressed = 0", "q": "<code>if (PORTE_IN &amp; 0b00000100)</code> is true. That means…", "opts": ["DOWN is pressed", "DOWN is not pressed", "UP is pressed", "OK is pressed"], "c": [1], "a": "DOWN is not pressed", "e": "Bit 2 = 1 → the pull-up wins → DOWN not pressed."}, {"id": "btn2", "src": "Buttons: pull-up resistor, pressed = 0", "q": "What is a pull-up resistor?", "opts": ["A resistor from a pin to 5 V that sets the default to 1", "A resistor from a pin to ground that sets the default to 0", "A register inside the CPU", "A resistor that increases current"], "c": [0], "a": "A resistor from a pin to 5 V that sets the default to 1", "e": "Pull-up → to VDD → default 1. Pull-down → to GND → default 0."}, {"id": "btn3", "src": "Buttons: pull-up resistor, pressed = 0", "q": "If you forget <code>PORTE_PIN0CTRL = 0b00001000</code>, the UP pin when not pressed is…", "opts": ["Always 1", "Always 0", "Floating: it can read 0 or 1 randomly", "5 V exactly"], "c": [2], "a": "Floating: it can read 0 or 1 randomly", "e": "With nothing pulling it, an input pin floats and picks up noise."}, {"id": "usb0", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Rp = 22 kΩ to 5 V, device Rd = 5.1 kΩ. What voltage does the ADC read on that CC line? Answer in V.", "a": "0.941 V", "e": "5 × 5.1/(22 + 5.1) = 0.941 V."}, {"id": "usb1", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Same 22 kΩ pull-up, but an active cable puts Ra = 1 kΩ on the other CC line. Its voltage? Answer in V.", "a": "0.217 V", "e": "5 × 1/(22 + 1) = 0.217 V."}, {"id": "usb2", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "CC1 = 4.98 V and CC2 = 4.97 V. What is connected?", "opts": ["A phone", "Nothing (or a cable with nothing on the end)", "An active cable only", "A short circuit"], "c": [1], "a": "Nothing (or a cable with nothing on the end)", "e": "Both lines sit at the pull-up voltage, so nothing is pulling them down."}, {"id": "usb3", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "CC1 = 4.96 V, CC2 = 0.95 V. What should the program do?", "opts": ["Leave the port off", "Turn the port on: device detected on CC2", "Turn on only if CC1 is low", "Show an error"], "c": [1], "a": "Turn the port on: device detected on CC2", "e": "0.95 V is in the 0.7–1.31 V window. Either line counts; it just depends on how the plug was turned."}, {"id": "usb4", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "Which side has the pull-<b>down</b> resistor Rd?", "opts": ["Our charger board (source)", "The phone (sink)", "Both", "The cable always"], "c": [1], "a": "The phone (sink)", "e": "Source pulls up (Rp), sink pulls down (Rd)."}, {"id": "usb5", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "A CC line reads 0.94 V. What 10-bit ADC code is that with Vref = 4.3 V? (whole number)", "a": "224", "e": "0.94/4.3 × 1023 = 223.6 → 224."}, {"id": "usb6", "src": "USB-C: CC1/CC2 pull-ups, 5 V, 0.94 V and 0.2 V", "q": "To turn the USB port on you write…", "opts": ["PORTC_OUT bit 5 = 1", "PORTC_OUT bit 5 = 0", "PORTA_OUT bit 5 = 0", "PORTE_OUT bit 3 = 1"], "c": [1], "a": "PORTC_OUT bit 5 = 0", "e": "Q6 is a p-MOSFET: gate low → on. Lab 11 uses PORTC_OUT = 0b11011111."}, {"id": "opamp0", "src": "Op amp U2: non-inverting current sense", "q": "Gain of U2 with R12 = 150 kΩ (feedback) and R13 = 4.75 kΩ (to ground)?", "a": "32.58", "e": "1 + 150/4.75 = 32.58."}, {"id": "opamp1", "src": "Op amp U2: non-inverting current sense", "q": "Current 0.5 A through R11 = 0.07 Ω. Op amp output? Answer in V.", "a": "1.140 V", "e": "0.5 × 0.07 × 32.58 = 1.140 V."}, {"id": "opamp2", "src": "Op amp U2: non-inverting current sense", "q": "The op amp output reads 1.5 V. What is the USB current? Answer in A.", "a": "0.658 A", "e": "I = 1.5 / (0.07 × 32.58) = 1.5 / 2.281 = 0.658 A."}, {"id": "opamp3", "src": "Op amp U2: non-inverting current sense", "q": "Which is the correct gain formula for U2?", "opts": ["−R12/R13", "1 + R12/R13", "1 + R13/R12", "R13/(R12 + R13)"], "c": [1], "a": "1 + R12/R13", "e": "Non-inverting: 1 + Rf/Rg, Rf = R12 (output to −), Rg = R13 (− to ground)."}, {"id": "opamp4", "src": "Op amp U2: non-inverting current sense", "q": "Why not send the shunt voltage straight to the ADC?", "opts": ["It is too large", "It is only tens of mV, a few ADC counts, so it would be very inaccurate", "The ADC can't read DC", "It is negative"], "c": [1], "a": "It is only tens of mV, a few ADC counts, so it would be very inaccurate", "e": "0.035 V is about 8 counts out of 1023. Amplifying ×32.6 uses much more of the ADC range."}, {"id": "opamp5", "src": "Op amp U2: non-inverting current sense", "q": "Inverting amplifier with Rf = 47 kΩ and Rin = 10 kΩ. Gain?", "a": "-4.7", "e": "−47/10 = −4.7."}, {"id": "adc0", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "AVDD = 5.00 V. Voltage at AIN13? Answer in V.", "a": "3.589 V", "e": "5 × 150/(59 + 150) = 3.589 V."}, {"id": "adc1", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "ADC code for 3.589 V (Vref 4.3 V, 10-bit)? Whole number.", "a": "854", "e": "3.589/4.3 × 1023 = 853.8 → 854."}, {"id": "adc2", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "Why is the R6/R7 divider needed?", "opts": ["To make AVDD bigger", "5 V is above the 4.3 V reference, so it would read 1023 (saturate)", "To filter noise only", "To protect the buttons"], "c": [1], "a": "5 V is above the 4.3 V reference, so it would read 1023 (saturate)", "e": "Dividing to 0.718 × AVDD keeps it under 4.3 V."}, {"id": "adc3", "src": "AVDD divider R6/R7 and the ADC inputs", "q": "<code>ADC0_MUXPOS = 0b00001110;</code> selects…", "opts": ["AIN12 current", "AIN13 AVDD", "AIN14 CC1", "AIN15 CC2"], "c": [2], "a": "AIN14 CC1", "e": "0b1110 = 14 → AIN14 = CC1. MUXPOS picks the input; it doesn't start the conversion."}]};
+document.querySelectorAll('.xq[data-set]').forEach(h=>xqRender(h,BQ[h.dataset.set],'ese123-board-'+h.dataset.set));
+
+(function(){
+const SEGBIT={7:'e',6:'f',5:'c',4:'d',3:'b',2:'a',1:'g',0:'dp'};
+const PCN={5:'USB',4:'dig1',3:'dig2',2:'dig3',1:'dig4',0:'Q5'};
+const PAN={7:'e',6:'f',5:'c·D2',4:'d·D3',3:'b·D4',2:'a·D5',1:'g·D6',0:'dp·D7'};
+let pc=0b00111111, pa=0b11111111;
+const segPath={a:'M14 6h30l-5 6h-20z',b:'M46 8l0 34-6-4 0-26z',c:'M46 50l0 34-6-4 0-26z',d:'M14 86h30l-5-6h-20z',e:'M12 50l0 34 6-4 0-26z',f:'M12 8l0 34 6-4 0-26z',g:'M14 46l5-4h20l5 4-5 4h-20z',dp:'M50 82a4 4 0 1 0 0.1 0z'};
+const dg=document.getElementById('digits'), sg=document.getElementById('singles');
+dg.innerHTML=[1,2,3,4].map(n=>`<div class="dg"><svg viewBox="0 0 58 92">${Object.entries(segPath).map(([k,d])=>`<path class="seg" data-s="${k}" d="${d}"/>`).join('')}</svg>digit ${n}</div>`).join('');
+sg.innerHTML=['D2','D3','D4','D5','D6','D7'].map(n=>`<div class="sl"><i></i>${n}</div>`).join('');
+function bits(id,get,set,names){const h=document.getElementById(id);h.innerHTML='';for(let b=7;b>=0;b--){const e=document.createElement('button');e.type='button';e.className='bit';e.onclick=()=>{set(get()^(1<<b));draw()};e.dataset.b=b;e.innerHTML=`<span></span><small>${b}${names[b]?' '+names[b]:''}</small>`;h.appendChild(e)}}
+bits('pcBits',()=>pc,v=>pc=v,PCN);bits('paBits',()=>pa,v=>pa=v,PAN);
+const bin=v=>'0b'+v.toString(2).padStart(8,'0');
+function draw(){
+ for(const [id,v] of [['pcBits',pc],['paBits',pa]])document.querySelectorAll('#'+id+' .bit').forEach(e=>{const x=(v>>e.dataset.b)&1;e.querySelector('span').textContent=x;e.classList.toggle('z',!x);e.setAttribute('aria-label','bit '+e.dataset.b+' = '+x)});
+ document.getElementById('pcHex').textContent=bin(pc);document.getElementById('paHex').textContent=bin(pa);
+ const en=k=>!((pc>>k)&1), lowA=k=>!((pa>>k)&1);
+ [4,3,2,1].forEach((k,i)=>dg.children[i].querySelectorAll('.seg').forEach(p=>{const bit=+Object.keys(SEGBIT).find(b=>SEGBIT[b]===p.dataset.s);p.classList.toggle('on',en(k)&&lowA(bit))}));
+ [5,4,3,2,1,0].forEach((b,i)=>sg.children[i].querySelector('i').classList.toggle('on',en(0)&&lowA(b)));
+ document.getElementById('usbInd').innerHTML=`<i class="${en(5)?'on':''}"></i>USB port ${en(5)?'ON (PC5 = 0)':'off'}`;
+ const ons=[4,3,2,1].filter(en).map(k=>'digit '+(5-k));if(en(0))ons.push('single LEDs (Q5)');
+ document.getElementById('simMsg').textContent=(ons.length?'Transistors on: '+ons.join(', ')+'. ':'All digit transistors are off, so nothing on the display can light. ')+(ons.length>1&&ons.some(s=>s.startsWith('digit'))&&[4,3,2,1].filter(en).length>1?'More than one digit is on: they all show the same pattern, because they share PORTA.':'');
+}
+const P=[['D2 on (final review)',0b00111110,0b11011111],['“1” on digit 1',0b00101111,0b11010111],['“7” on digit 4',0b00111101,0b11010011],['“E” on digit 2',0b00110111,0b00101001],['Two digits on',0b00110011,0b00000001],['USB port on, display off',0b00011111,0b11111111],['All off (setup)',0b00111111,0b11111111]];
+document.getElementById('presets').innerHTML=P.map((p,i)=>`<button type="button" data-i="${i}">${p[0]}</button>`).join('');
+document.querySelectorAll('#presets button').forEach(b=>b.onclick=()=>{[,pc,pa]=P[b.dataset.i];draw()});
+draw();
+})();
+
+</script>
+</body>
+</html>

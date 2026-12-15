@@ -25,6 +25,10 @@ Interactive, animated walkthroughs of every ESE 123 lab (Stony Brook University)
 
 All 21 ESE 123 lectures explained step by step, with the class slides, worked examples and a quiz after each lesson: https://cad281.github.io/ese123-fall2026/lecture/ (text version: [lecture/README.md](lecture/README.md)). Every lab page now links to the lectures it uses and has an exam-practice quiz built from the final review, practice final, midterm review and practice set.
 
+## Board schematic, piece by piece
+
+The Lab 8 schematic broken into small circuits (port bits → LEDs and digits, buttons and pull-ups, USB-C CC pull-ups, op-amp current sense, ADC inputs) with a port simulator and a 33-question quiz: https://cad281.github.io/ese123-fall2026/board/ (text version: [board/README.md](board/README.md)).
+
 ## Midterm review
 
 Labs 1–6 in plain words, a one-page formula sheet and 46 practice questions with worked answers: https://cad281.github.io/ese123-fall2026/midterm/
