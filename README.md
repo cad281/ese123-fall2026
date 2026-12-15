@@ -27,7 +27,7 @@ All 21 ESE 123 lectures explained step by step, with the class slides, worked ex
 
 ## Board schematic, piece by piece
 
-The Lab 8 schematic broken into small circuits (port bits → LEDs and digits, buttons and pull-ups, USB-C CC pull-ups, op-amp current sense, ADC inputs) with a port simulator and a 33-question quiz: https://cad281.github.io/ese123-fall2026/board/ (text version: [board/README.md](board/README.md)). The real schematic cut into 13 small pieces, each explained with a quiz, plus what a feedback resistor is: https://cad281.github.io/ese123-fall2026/board/schematic/ ([text](board/schematic/README.md)).
+The Lab 8 schematic broken into small circuits (port bits → LEDs and digits, buttons and pull-ups, USB-C CC pull-ups, op-amp current sense, ADC inputs) with a port simulator and a 33-question quiz: https://cad281.github.io/ese123-fall2026/board/ (text version: [board/README.md](board/README.md)). The real schematic cut into 13 small pieces, each explained with a quiz, plus what a feedback resistor is: https://cad281.github.io/ese123-fall2026/board/schematic/ ([text](board/schematic/README.md)). Every port bit and pin drawn as its own tiny circuit: https://cad281.github.io/ese123-fall2026/board/pins/ ([text](board/pins/README.md)).
 
 ## Midterm review
 
